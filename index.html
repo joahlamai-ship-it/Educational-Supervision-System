@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>بوابة العمليات التشغيلية للشؤون التعليمية - مدارس دانة العلوم</title>
+  
+  <!-- CSS Library Inclusions -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="./index.css" rel="stylesheet">
+  
+  <!-- Chart.js Library -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Tailwind custom setup with Danat Al Uloom Colors -->
+  <script>
+    tailwind.config = {
+      darkMode: ['class', '[data-theme="dark"]'],
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f4f3f9',
+              100: '#e9e6f3',
+              200: '#d3cde7',
+              500: '#372b70', /* Indigo */
+              600: '#2d225d',
+              700: '#1e144f', /* Navy */
+              800: '#170f3f',
+              900: '#0e0926',
+              accent: '#a60021', /* Crimson */
+              accentHover: '#8a001a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-300">
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed top-6 right-6 left-6 md:left-auto md:w-96 z-[999] flex flex-col gap-3 pointer-events-none"></div>
+
+  <!-- ==================== OTP 2FA MODAL OVERLAY ==================== -->
+  <div id="otpModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[900] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-8 shadow-2xl animate-fade-in">
+      <div class="flex flex-col items-center text-center">
+        <div class="w-16 h-16 rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-500 flex items-center justify-center mb-4">
+          <i class="fa-solid fa-shield-halved text-2xl animate-pulse text-brand-accent"></i>
+        </div>
+        <h3 class="text-lg font-bold text-slate-800 dark:text-white" data-t="twoFactorTitle">المصادقة الثنائية (2FA) نشطة</h3>
+        <p class="text-xs text-gray-500 mt-2" data-t="otpSubtitle">لقد أرسلنا رمز التحقق المكون من 6 أرقام إلى جهازك المسجل</p>
+        
+        <form id="otpForm" class="w-full mt-6 space-y-4">
+          <div>
+            <label class="block text-right rtl:text-right text-xs font-bold text-gray-500 mb-1" data-t="otpPrompt">أدخل رمز التحقق (OTP)</label>
+            <input type="text" id="otpInput" class="w-full text-center tracking-widest text-lg font-bold py-3 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-gray-50 dark:bg-gray-900 outline-none focus:border-brand-500 dark:focus:border-brand-400 focus:ring-2 focus:ring-brand-200" placeholder="123456" maxlength="6" required>
+          </div>
+          <button type="submit" class="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl shadow-lg transition" data-t="verifyOtp">التحقق والدخول</button>
+        </form>
+        
+        <button onclick="closeOtpModal()" class="mt-4 text-xs text-gray-400 hover:underline" data-t="cancel">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== USER LOGIN VIEW ==================== -->
+  <div id="loginView" class="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+    
+    <!-- LEFT PANEL: SaaS Illustration Branding -->
+    <div class="hidden lg:flex lg:col-span-6 bg-gradient-to-br from-brand-700 to-brand-500 items-center justify-center p-12 text-white relative overflow-hidden select-none">
+      <!-- Soft waves & abstract background -->
+      <div class="absolute -top-40 -right-40 w-96 h-96 bg-white/5 rounded-full blur-3xl"></div>
+      <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-brand-accent/10 rounded-full blur-3xl"></div>
+      
+      <div class="max-w-md space-y-6 text-center z-10">
+        <div class="w-32 h-32 bg-white rounded-3xl p-4 flex items-center justify-center shadow-lg mx-auto mb-6 transition hover:scale-105 duration-300">
+          <img src="./logo.png" alt="Logo" class="max-h-full max-w-full object-contain">
+        </div>
+        <h1 class="text-2xl font-black leading-tight text-white">بوابة العمليات التشغيلية للشؤون التعليمية</h1>
+        <p class="text-xs text-brand-100 leading-relaxed font-medium">
+          بوابة العمليات التشغيلية للشؤون التعليمية لمدارس دانة العلوم. صُممت لتواكب أرقى معايير الجودة والتحليل الإحصائي والنمو التربوي المستمر للمعلمات.
+        </p>
+        
+        <div class="glass-card p-6 rounded-2xl border border-white/10 text-right space-y-3 mt-8">
+          <div class="flex items-center gap-3">
+            <span class="p-2 rounded-lg bg-white/10 text-white flex items-center justify-center"><i class="fa-solid fa-shield-halved text-sm"></i></span>
+            <span class="text-xs font-bold">صلاحيات نظام قائمة على الأدوار (RBAC)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="p-2 rounded-lg bg-white/10 text-white flex items-center justify-center"><i class="fa-solid fa-chart-line text-sm"></i></span>
+            <span class="text-xs font-bold">مؤشرات نمو تراكمية وتقارير ذكية للمعلمات</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="p-2 rounded-lg bg-white/10 text-white flex items-center justify-center"><i class="fa-solid fa-file-signature text-sm"></i></span>
+            <span class="text-xs font-bold">توقيع رقمي موثق للزيارات وإقرار رقمي آمن</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: Login Form -->
+    <div class="lg:col-span-6 flex items-center justify-center p-8 relative bg-white dark:bg-slate-900">
+      <div class="absolute top-4 left-4 flex gap-2">
+        <button id="langToggleBtn" class="text-xs font-bold px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg transition"></button>
+      </div>
+
+      <div class="max-w-md w-full space-y-8 p-8 rounded-3xl animate-fade-in relative z-10">
+        
+        <!-- Logo block -->
+        <div class="text-center space-y-2">
+          <div class="w-20 h-20 bg-slate-50 dark:bg-slate-800 rounded-2xl p-2.5 flex items-center justify-center shadow-sm mx-auto mb-4">
+            <img src="./logo.png" alt="Logo" class="max-h-full max-w-full object-contain">
+          </div>
+          <h2 class="text-2xl font-black text-brand-700 dark:text-white" data-t="loginTitle">بوابة الدخول الموحدة</h2>
+          <p class="text-xs text-gray-500 font-medium" data-t="loginSubtitle">بوابة العمليات التشغيلية للشؤون التعليمية</p>
+        </div>
+
+        <!-- PORTAL SELECTION WRAPPER -->
+        <div id="portalSelectionContainer" class="space-y-4 animate-fade-in">
+          <span class="block text-gray-400 font-semibold text-[11px] mb-2 uppercase" data-t="portalSelectTitle">يرجى اختيار بوابة الدخول المناسبة:</span>
+          
+          <div class="grid grid-cols-1 gap-3">
+            <!-- Portal 1 -->
+            <button onclick="selectLoginPortal('supervision')" class="p-4 border border-slate-200 dark:border-slate-800 rounded-xl hover:border-brand-500 bg-slate-50 dark:bg-slate-900/40 hover:bg-white dark:hover:bg-slate-800 transition flex items-center gap-4 w-full shadow-sm group">
+              <div class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/50 text-brand-500 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+                <i class="fa-solid fa-chalkboard-user text-lg"></i>
+              </div>
+              <div class="text-right flex-1 rtl:text-right ltr:text-left">
+                <h4 class="font-bold text-slate-750 dark:text-white text-xs" data-t="portal_supervision">بوابة الإشراف التربوي</h4>
+                <p class="text-[10px] text-gray-400 mt-0.5">المشرفات التربويات والمعلمات</p>
+              </div>
+              <i class="fa-solid fa-chevron-left text-[10px] text-gray-400 group-hover:translate-x-[-4px] transition-transform rtl:inline-block ltr:hidden"></i>
+              <i class="fa-solid fa-chevron-right text-[10px] text-gray-400 group-hover:translate-x-[4px] transition-transform ltr:inline-block rtl:hidden"></i>
+            </button>
+
+            <!-- Portal 2 -->
+            <button onclick="selectLoginPortal('management')" class="p-4 border border-slate-200 dark:border-slate-800 rounded-xl hover:border-brand-500 bg-slate-50 dark:bg-slate-900/40 hover:bg-white dark:hover:bg-slate-800 transition flex items-center gap-4 w-full shadow-sm group">
+              <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/50 text-indigo-600 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+                <i class="fa-solid fa-school text-lg"></i>
+              </div>
+              <div class="text-right flex-1 rtl:text-right ltr:text-left">
+                <h4 class="font-bold text-slate-750 dark:text-white text-xs" data-t="portal_principals">بوابة إدارة المدارس</h4>
+                <p class="text-[10px] text-gray-400 mt-0.5">مديرات المدارس والأقسام</p>
+              </div>
+              <i class="fa-solid fa-chevron-left text-[10px] text-gray-400 group-hover:translate-x-[-4px] transition-transform rtl:inline-block ltr:hidden"></i>
+              <i class="fa-solid fa-chevron-right text-[10px] text-gray-400 group-hover:translate-x-[4px] transition-transform ltr:inline-block rtl:hidden"></i>
+            </button>
+
+            <!-- Portal 3 -->
+            <button onclick="selectLoginPortal('affairs')" class="p-4 border border-slate-200 dark:border-slate-800 rounded-xl hover:border-brand-500 bg-slate-50 dark:bg-slate-900/40 hover:bg-white dark:hover:bg-slate-800 transition flex items-center gap-4 w-full shadow-sm group">
+              <div class="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-900/50 text-purple-600 flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+                <i class="fa-solid fa-user-tie text-lg"></i>
+              </div>
+              <div class="text-right flex-1 rtl:text-right ltr:text-left">
+                <h4 class="font-bold text-slate-750 dark:text-white text-xs" data-t="portal_director">بوابة الإدارة العامة</h4>
+                <p class="text-[10px] text-gray-400 mt-0.5" data-t="portal_director_desc">المدير العام، مديرة الشؤون، والمسؤول العام</p>
+              </div>
+              <i class="fa-solid fa-chevron-left text-[10px] text-gray-400 group-hover:translate-x-[-4px] transition-transform rtl:inline-block ltr:hidden"></i>
+              <i class="fa-solid fa-chevron-right text-[10px] text-gray-400 group-hover:translate-x-[4px] transition-transform ltr:inline-block rtl:hidden"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- PORTAL LOGIN FORM WRAPPER (HIDDEN BY DEFAULT) -->
+        <div id="loginFormContainer" class="space-y-4 hidden animate-fade-in">
+          <div class="flex items-center justify-between border-b pb-3">
+            <button onclick="showPortalSelectionContainer()" type="button" class="text-xs text-gray-400 hover:text-brand-500 flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-right rtl:inline-block ltr:hidden"></i>
+              <i class="fa-solid fa-arrow-left ltr:inline-block rtl:hidden"></i> رجوع للبوابات
+            </button>
+            <span id="loginPortalSubHeader" class="text-xs font-bold text-brand-accent">البوابة المختارة</span>
+          </div>
+
+          <form id="loginForm" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-500 mb-1" data-t="username">اسم المستخدم</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 right-3 flex items-center text-gray-400"><i class="fa-regular fa-user"></i></span>
+                <input type="text" id="usernameInput" class="w-full pr-10 pl-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-900 focus:outline-none focus:border-brand-500 dark:focus:border-brand-400 text-xs" required>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-500 mb-1" data-t="password">كلمة المرور</label>
+              <div class="relative">
+                <span class="absolute inset-y-0 right-3 flex items-center text-gray-400"><i class="fa-solid fa-lock"></i></span>
+                <input type="password" id="passwordInput" class="w-full pr-10 pl-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-gray-50 dark:bg-slate-900 focus:outline-none focus:border-brand-500 dark:focus:border-brand-400 text-xs" required>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-1">
+              <label class="flex items-center gap-2 cursor-pointer text-gray-500">
+                <input type="checkbox" class="rounded border-gray-300 text-brand-500 focus:ring-brand-500">
+                <span data-t="rememberMe">تذكرني</span>
+              </label>
+              <a href="#" class="text-brand-500 hover:underline" data-t="forgotPassword">نسيت كلمة المرور؟</a>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl shadow-lg transition mt-6 text-xs" data-t="signInButton">تسجيل الدخول الآمن</button>
+          </form>
+
+          <!-- DEMO ASSISTANT QUICK CREDENTIALS -->
+          <div class="mt-8 border-t border-dashed border-slate-200 dark:border-slate-800 pt-4">
+            <span class="text-[10px] text-gray-400 uppercase font-bold block mb-2 text-center">حسابات تجريبية سريعة للبوابة المحددة</span>
+            <div id="demoCredentials" class="flex flex-wrap justify-center gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Copyright Footer -->
+        <div class="text-center text-[10px] text-gray-400 dark:text-gray-500 pt-6 mt-6 border-t border-dashed border-slate-200 dark:border-slate-800 font-bold">
+          جميع الحقوق محفوظة د.أحلام الجهني &copy; 2026
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION FRAMEWORK ==================== -->
+  <div id="mainAppView" class="min-h-screen flex flex-col lg:flex-row hidden relative">
+    
+    <!-- SIDEBAR WRAPPER -->
+    <aside class="w-full lg:w-64 sidebar-gradient text-white flex flex-col no-print shrink-0">
+      <div class="p-6 flex items-center justify-between border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 bg-white rounded-xl p-1.5 flex items-center justify-center shrink-0 shadow-md">
+            <img src="./logo.png" alt="Logo" class="max-h-full max-w-full object-contain">
+          </div>
+          <div class="flex flex-col text-right rtl:text-right ltr:text-left">
+            <span class="font-extrabold text-sm tracking-wide text-white" data-t="brandShort">مدارس دانة العلوم</span>
+            <span class="text-[9px] text-brand-200">Danat Al Uloom Schools</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation links -->
+      <nav class="flex-1 p-4 space-y-1 overflow-y-auto max-h-[calc(100vh-220px)]">
+        <a href="#" id="navHome" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-house text-sm"></i>
+          <span data-t="nav_home">الرئيسية</span>
+        </a>
+        <a href="#" id="navDashboard" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-chart-pie text-sm"></i>
+          <span data-t="nav_dashboard">لوحة العمليات</span>
+        </a>
+        
+        <!-- Dynamic Hierarchy Tree Navigation -->
+        <div id="sidebarHierarchyTree" class="space-y-1 py-1 border-t border-b border-white/10 my-2"></div>
+
+        <a href="#" id="navObservations" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-file-signature text-sm"></i>
+          <span data-t="nav_observations">الزيارات الصفية</span>
+        </a>
+        <a href="#" id="navEvaluation" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-star text-sm"></i>
+          <span data-t="nav_evaluation">التقويم والإشراف</span>
+        </a>
+        <a href="#" id="navAnalytics" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-chart-line text-sm"></i>
+          <span data-t="nav_analytics">مؤشرات الأداء</span>
+        </a>
+        <a href="#" id="navReports" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-file-invoice text-sm"></i>
+          <span data-t="nav_reports">التقارير</span>
+        </a>
+        <a href="#" id="navPlans" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-calendar-check text-sm"></i>
+          <span data-t="nav_plans">الخطط التشغيلية</span>
+        </a>
+        <a href="#" id="navPolicies" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-folder-open text-sm"></i>
+          <span data-t="nav_policies">السياسات والأدلة</span>
+        </a>
+        <a href="#" id="navDev" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-award text-sm"></i>
+          <span data-t="nav_dev">التطوير المهني</span>
+        </a>
+        <a href="#" id="navNotifications" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-bell text-sm"></i>
+          <span data-t="nav_notifications">الإشعارات</span>
+        </a>
+        <a href="#" id="navAttachments" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-folder-open text-sm"></i>
+          <span data-t="nav_attachments">المرفقات</span>
+        </a>
+        <a href="#" id="navEscalations" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100 hidden">
+          <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+          <span>البلاغات العاجلة</span>
+        </a>
+        <a href="#" id="navSelfEvaluation" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100 hidden">
+          <i class="fa-solid fa-clipboard-user text-sm"></i>
+          <span>التقييم الذاتي للمعلمة</span>
+        </a>
+        <a href="#" id="navDirectorTours" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100 hidden">
+          <i class="fa-solid fa-binoculars text-sm"></i>
+          <span>جولات الإدارة العامة</span>
+        </a>
+        <a href="#" id="navSettings" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100">
+          <i class="fa-solid fa-sliders text-sm"></i>
+          <span data-t="nav_settings">الإعدادات</span>
+        </a>
+        <a href="#" id="navAdmin" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100 hidden">
+          <i class="fa-solid fa-user-shield text-sm"></i>
+          <span data-t="nav_admin">إدارة النظام</span>
+        </a>
+        <a href="#" id="navDelivery" class="flex items-center gap-3 px-4 py-2 rounded-xl text-xs font-semibold transition hover:bg-white/10 text-brand-100 hidden">
+          <i class="fa-solid fa-truck-ramp-box text-sm"></i>
+          <span>متابعة تسليم التقارير</span>
+        </a>
+      </nav>
+
+      <!-- Bottom User Profile Card -->
+      <div class="p-4 border-t border-white/10 mt-auto">
+        <div class="flex items-center gap-3 bg-white/5 p-3 rounded-2xl border border-white/5 hover:bg-white/10 transition">
+          <div class="w-10 h-10 rounded-full bg-brand-500/20 text-white flex items-center justify-center font-bold border border-white/10 shrink-0">
+            <i class="fa-solid fa-user text-sm text-indigo-300"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <h4 id="currentUserName" class="text-xs font-bold truncate">المستخدمة الحالية</h4>
+            <span id="currentUserRole" class="text-[10px] text-brand-200 block truncate mt-0.5">الدور المهني</span>
+          </div>
+          <button onclick="handleLogout()" class="p-2 text-rose-300 hover:bg-rose-950/40 rounded-xl transition" title="تسجيل الخروج">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT PORTAL -->
+    <div class="flex-1 flex flex-col min-w-0">
+      
+      <!-- TOP NAV CONTROL BAR -->
+      <header class="h-16 glass-card flex items-center justify-between px-6 no-print shrink-0 z-40">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 bg-white dark:bg-slate-900 rounded-lg p-1 flex items-center justify-center shrink-0 shadow-sm border border-slate-100 dark:border-slate-800">
+            <img src="./logo.png" alt="Logo" class="max-h-full max-w-full object-contain">
+          </div>
+          <div class="hidden sm:block">
+            <span class="text-xs font-bold text-slate-800 dark:text-white" id="brandTitle">مدارس دانة العلوم</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <!-- Welcome message -->
+          <div class="hidden md:flex flex-col text-right rtl:text-right ltr:text-left text-xs">
+            <span class="font-bold text-slate-700 dark:text-white">مرحباً بك، <span id="topbarUserName">أ. سارة محمد</span></span>
+            <span class="text-[10px] text-slate-400" id="topbarUserRole">مديرة الشؤون التعليمية</span>
+          </div>
+          
+          <!-- Search box -->
+          <div class="relative hidden sm:block">
+            <span class="absolute inset-y-0 right-3 flex items-center text-gray-400"><i class="fa-solid fa-magnifying-glass text-[10px]"></i></span>
+            <input type="text" class="pr-8 pl-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 focus:outline-none focus:border-brand-500 text-xs w-48 focus:w-64 transition-all" placeholder="البحث السريع...">
+          </div>
+
+          <!-- Switch Lang -->
+          <button id="langToggleBtnMain" onclick="toggleLanguage()" class="text-[11px] font-bold px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg transition">English</button>
+          
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button id="notificationBell" class="p-2 text-gray-400 hover:text-brand-500 transition relative">
+              <i class="fa-regular fa-bell text-base"></i>
+              <span id="notificationCount" class="absolute top-1 left-1 w-4 h-4 bg-red-500 text-white rounded-full text-[9px] font-bold flex items-center justify-center hidden">0</span>
+            </button>
+            
+            <!-- DROPDOWN NOTIFICATIONS BOX -->
+            <div id="notificationDropdown" class="absolute left-0 mt-2 w-80 bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-50 hidden overflow-hidden">
+              <div class="p-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-900">
+                <span class="text-xs font-bold text-slate-800 dark:text-white" data-t="notifications">الإشعارات</span>
+                <button onclick="markAllNotificationsRead()" class="text-[10px] text-brand-500 hover:underline" data-t="markAllRead">تحديد الكل مقروء</button>
+              </div>
+              <div id="notificationListItems" class="max-h-[300px] overflow-y-auto"></div>
+            </div>
+          </div>
+          
+          <!-- Light/Dark Mode toggle -->
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 text-gray-400 hover:text-brand-500 transition">
+            <i id="themeToggleIcon" class="fa-solid fa-moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW PANES CONTAINER -->
+      <main class="flex-1 p-6 overflow-y-auto">
+
+        <!-- ==================== SCREEN 1: DASHBOARD VIEW ==================== -->
+        <div id="dashboardView" class="hidden">
+          <div id="dashboardLayoutContainer"></div>
+        </div>
+
+        <!-- ==================== SCREEN 2: OBSERVATIONS TABLE ==================== -->
+        <div id="observationsView" class="hidden space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800 dark:text-white" data-t="nav_observations">الزيارات الصفية</h2>
+              <p class="text-xs text-gray-500 mt-1">تتبع وعرض وتقييم استمارات المعلمات ومواعيد اعتمادها</p>
+            </div>
+          </div>
+          
+          <!-- Filters & Search block -->
+          <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex flex-wrap gap-4 items-center">
+            <div class="flex-1 min-w-[200px]">
+              <input type="text" class="w-full text-xs p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700" placeholder="البحث باسم المعلمة أو المادة..." data-t="search">
+            </div>
+            <select class="text-xs p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+              <option value="all">كل الحالات</option>
+              <option value="submitted">بانتظار الإقرار</option>
+              <option value="acknowledged">مكتمل</option>
+              <option value="draft">مسودات</option>
+            </select>
+            <select class="text-xs p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+              <option value="all">التسليم (الكل)</option>
+              <option value="late">متأخر (>24ساعة)</option>
+              <option value="ontime">في الموعد</option>
+            </select>
+          </div>
+
+          <!-- List Table wrapper -->
+          <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden" id="observationsListContainer"></div>
+        </div>
+
+        <!-- ==================== SCREEN 3: ANALYTICS PORTAL ==================== -->
+        <div id="analyticsView" class="hidden space-y-6">
+          
+          <!-- Dual Analytics Tab Header Switchers -->
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 gap-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800 dark:text-white" data-t="an_title">مؤشرات نمو أداء المعلمات</h2>
+              <p class="text-xs text-gray-500 mt-1">عرض منحنى تحسن المعلمة ومجالات القوة والضعف والذكاء الاصطناعي</p>
+            </div>
+            
+            <!-- Sub-tab buttons wrapper -->
+            <div id="analyticsTabsNavigation" class="flex gap-4 border-b border-slate-200 dark:border-slate-700"></div>
+          </div>
+
+          <!-- DUAL SUB-TAB CONTAINER 1: INDIVIDUAL ANALYSIS -->
+          <div id="analyticsIndividualContainer" class="space-y-6">
+            
+            <div class="flex items-center gap-3 bg-white dark:bg-gray-800 p-4 border rounded-2xl shadow-sm justify-between">
+              <span class="text-xs text-gray-500 font-bold" data-t="role_teacher">اختر المعلمة للتحليل:</span>
+              <select id="analyticsTeacherSelect" onchange="handleAnalyticsTeacherChange()" class="text-xs p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 font-bold outline-none"></select>
+            </div>
+
+            <!-- Empty State -->
+            <div id="analyticsEmptyState" class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-12 text-center hidden">
+              <i class="fa-solid fa-clipboard-question text-gray-300 text-4xl mb-4"></i>
+              <h4 class="font-bold text-slate-700 dark:text-white">لا توجد زيارات صفية مكتملة لهذه المعلمة بعد</h4>
+              <p class="text-xs text-gray-400 mt-1">يجب إنشاء زيارة صفية واحدة معتمدة ومقرة من المعلمة لعرض المنحنيات.</p>
+            </div>
+
+            <!-- Individual Analysis Content -->
+            <div id="analyticsDashboardContent" class="space-y-6">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <div class="premium-card p-6 flex items-center justify-between">
+                  <div>
+                    <span class="text-xs font-semibold text-gray-500 uppercase" data-t="an_improvement_percent">نسبة التحسن الإجمالية</span>
+                    <h3 id="anImprovementPercent" class="text-2xl font-bold mt-1 text-slate-800 dark:text-white">0%</h3>
+                  </div>
+                  <div class="p-3 rounded-lg bg-brand-50 dark:bg-brand-900/40 text-brand-500">
+                    <i class="fa-solid fa-arrow-trend-up text-xl"></i>
+                  </div>
+                </div>
+
+                <div class="premium-card p-6 flex items-center justify-between">
+                  <div>
+                    <span class="text-xs font-semibold text-gray-500 uppercase" data-t="an_score_diff">فارق النقاط</span>
+                    <h3 id="anScoreDiff" class="text-2xl font-bold mt-1 text-slate-800 dark:text-white">0 pts</h3>
+                  </div>
+                  <div class="p-3 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600">
+                    <i class="fa-solid fa-plus text-xl"></i>
+                  </div>
+                </div>
+
+                <div class="premium-card p-6 flex items-center justify-between">
+                  <div>
+                    <span class="text-xs font-semibold text-gray-500 uppercase" data-t="an_growth_indicator">مؤشر اتجاه النمو</span>
+                    <div class="mt-1 flex"><span id="anGrowthIndicator" class="px-2 py-0.5 rounded text-xs bg-gray-100">-</span></div>
+                  </div>
+                  <div class="p-3 rounded-lg bg-purple-100 dark:bg-purple-900/40 text-purple-600">
+                    <i class="fa-solid fa-chart-line text-xl"></i>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Charts Row -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
+                  <h4 class="font-bold text-slate-700 dark:text-white text-xs mb-4" data-t="an_trend_title">منحنى درجات التقييم التراكمية</h4>
+                  <div class="h-64 relative">
+                    <canvas id="analyticsHistoryLineChart"></canvas>
+                  </div>
+                </div>
+                
+                <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
+                  <h4 class="font-bold text-slate-700 dark:text-white text-xs mb-4" data-t="an_radar_title">مقارنة مجالات الكفاءة الـ 13</h4>
+                  <div class="h-64 relative">
+                    <canvas id="analyticsRadarChart"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <!-- AI Module recommendations -->
+              <div class="bg-slate-900 border border-slate-800 text-white rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-24 h-24 bg-brand-500/10 rounded-full blur-2xl"></div>
+                <div class="flex items-center gap-3 border-b border-slate-800 pb-3 mb-4">
+                  <i class="fa-solid fa-wand-magic-sparkles text-brand-accent text-xl animate-pulse"></i>
+                  <h4 class="font-bold text-sm" data-t="ai_title">مساعد الذكاء الاصطناعي الاستشاري</h4>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-300">
+                  <div>
+                    <h5 class="font-bold text-indigo-300 flex items-center gap-1.5 mb-2">
+                      <i class="fa-solid fa-circle-check text-green-500"></i> <span data-t="ai_strengths_ai">ملخص نقاط القوة</span>
+                    </h5>
+                    <ul id="anAiStrengths" class="list-disc list-inside space-y-1 text-slate-300"></ul>
+                  </div>
+                  
+                  <div>
+                    <h5 class="font-bold text-brand-accent flex items-center gap-1.5 mb-2">
+                      <i class="fa-solid fa-triangle-exclamation text-yellow-500"></i> <span data-t="ai_weakness_ai">تحليل ثغرات وجوانب القصور</span>
+                    </h5>
+                    <ul id="anAiWeakness" class="list-disc list-inside space-y-1 text-slate-300"></ul>
+                  </div>
+
+                  <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-slate-800 pt-4">
+                    <div>
+                      <h5 class="font-bold text-purple-400 flex items-center gap-1.5 mb-2">
+                        <i class="fa-solid fa-graduation-cap"></i> <span data-t="ai_pd_courses">برامج التطوير المهني المقترحة</span>
+                      </h5>
+                      <ul id="anAiPdCourses" class="list-decimal list-inside space-y-1 text-slate-300"></ul>
+                    </div>
+
+                    <div>
+                      <h5 class="font-bold text-indigo-300 flex items-center gap-1.5 mb-2">
+                        <i class="fa-solid fa-star text-brand-accent"></i> <span data-t="an_prediction">التنبؤ بمستوى المعلمة</span>
+                      </h5>
+                      <p id="anAiPrediction" class="font-bold text-lg text-white mt-1">--</p>
+                      
+                      <div class="mt-3 flex items-center gap-2">
+                        <span data-t="ai_risk_detection" class="text-[10px] text-gray-400 uppercase">مؤشر كشف المخاطر:</span>
+                        <span id="anAiRiskBadge" class="px-2 py-0.5 rounded text-[9px] font-bold">-</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- DUAL SUB-TAB CONTAINER 2: GROUP ANALYSIS BY SPECIALIZATION -->
+          <div id="analyticsGroupContainer" class="space-y-6 hidden"></div>
+
+        </div>
+
+        <!-- ==================== SCREEN 4: REPORTS EXPORT PORTAL ==================== -->
+        <div id="reportsView" class="hidden space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800 dark:text-white" data-t="rep_title">مركز التقارير</h2>
+              <p class="text-xs text-gray-500 mt-1">تصدير إحصائيات المقارنة للمدارس والمدرسات والمشرفات</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
+            <div class="premium-card p-6 flex flex-col justify-between h-48">
+              <div>
+                <span class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 w-fit block mb-3"><i class="fa-solid fa-file-excel text-lg"></i></span>
+                <h4 class="font-bold text-slate-700 dark:text-white text-xs" data-t="rep_type_semester">التقرير الإحصائي الفصلي</h4>
+                <p class="text-[11px] text-gray-400 mt-1">تنزيل جدول إكسل للمدارس ونسبة الإنجاز والزيارات</p>
+              </div>
+              <button onclick="handleExportDistrictReport()" class="w-full mt-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg text-xs transition">
+                <i class="fa-solid fa-download"></i> <span data-t="rep_excel">تصدير Excel (CSV)</span>
+              </button>
+            </div>
+            
+            <div class="premium-card p-6 flex flex-col justify-between h-48">
+              <div>
+                <span class="p-2 rounded-lg bg-brand-50 dark:bg-brand-900/40 text-brand-500 w-fit block mb-3"><i class="fa-solid fa-file-pdf text-lg"></i></span>
+                <h4 class="font-bold text-slate-700 dark:text-white text-xs" data-t="rep_type_teacher">تقرير نمو المعلمة</h4>
+                <p class="text-[11px] text-gray-400 mt-1">توليد ملفات ورقية مطبوعة لسيرة نمو المعلمة المهني</p>
+              </div>
+              <button onclick="switchView('analytics')" class="w-full mt-4 py-2 bg-brand-500 hover:bg-brand-600 text-white font-semibold rounded-lg text-xs transition">
+                <i class="fa-solid fa-print"></i> <span data-t="rep_pdf">طباعة التقرير (PDF)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Urgent Escalation Reports Dashboard section (Moved to dedicated menu) -->
+          <div id="escalationReportsSection" class="hidden">
+            <h3 class="font-extrabold text-sm border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-rose-500"></i> <span>تقارير الإبلاغ العاجل والمتابعة</span></h3>
+            <div id="escalationsReportListContainer" class="space-y-3 max-h-96 overflow-y-auto">
+              <!-- Dynamically populated from JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 5: SETTINGS & ADMINISTRATION ==================== -->
+        <div id="adminView" class="hidden space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800 dark:text-white" data-t="adm_settings_title">لوحة التحكم وإدارة إعدادات النظام</h2>
+              <p class="text-xs text-gray-500 mt-1">إضافة المستخدمات، الصلاحيات، نسخ قاعدة البيانات وقراءة سجلات الأمان</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
+            
+            <div class="lg:col-span-2 bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <h4 class="font-bold text-slate-700 dark:text-white text-xs" data-t="adm_manage_users">إدارة المستخدمات والصلاحيات</h4>
+                  <button onclick="openCreateUserModal()" class="px-3 py-1.5 bg-brand-500 hover:bg-brand-600 text-white font-bold text-[10px] rounded-lg transition">
+                    <i class="fa-solid fa-plus"></i> <span data-t="add">إضافة مستخدمة</span>
+                  </button>
+                </div>
+                <div id="adminUsersTableContainer"></div>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm space-y-6">
+              <div>
+                <h4 class="font-bold text-slate-700 dark:text-white text-xs mb-3">الإعدادات العامة للتقييم</h4>
+                <div class="space-y-3 text-xs">
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-1">السنة الأكاديمية</label>
+                    <input type="text" id="settingsYearInput" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-1">الفصل الدراسي</label>
+                    <select id="settingsSemesterSelect" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                      <option value="First Semester">الفصل الدراسي الأول</option>
+                      <option value="Second Semester">الفصل الدراسي الثاني</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-1">المهلة القصوى لرفع التقرير (بالساعات)</label>
+                    <input type="number" id="settingsTimeLimitInput" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                  </div>
+                  <button onclick="saveSystemSettings()" class="w-full py-2 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-lg transition text-xs" data-t="save">حفظ</button>
+                </div>
+              </div>
+
+              <div class="border-t border-slate-200 dark:border-slate-700 pt-4">
+                <h4 class="font-bold text-slate-700 dark:text-white text-xs mb-3" data-t="adm_backup_restore">النسخ الاحتياطي واستعادة البيانات</h4>
+                <div class="space-y-3">
+                  <button onclick="handleBackupDownload()" class="w-full py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-white font-semibold rounded-lg transition text-xs" data-t="adm_backup_btn">تحميل نسخة احتياطية كاملة (JSON)</button>
+                  <div>
+                    <label class="block text-[10px] text-gray-400 font-semibold mb-1">استيراد نسخة قاعدة بيانات JSON</label>
+                    <input type="file" id="adminRestoreFileInput" onchange="handleBackupRestore()" class="w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="lg:col-span-3 bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-3">
+                <h4 class="font-bold text-slate-700 dark:text-white text-xs" data-t="adm_audit_logs">سجل عمليات الأمان والرقابة والتدقيق</h4>
+                <div class="flex items-center gap-2 max-w-xs w-full">
+                  <input type="text" id="adminAuditSearchInput" oninput="handleAuditSearch()" class="w-full text-xs p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700" placeholder="تصفية السجل بالعملية أو المستخدمة...">
+                </div>
+              </div>
+              <div id="adminAuditLogsTableContainer"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 6: OPERATIONAL PLANS MODULE ==================== -->
+        <div id="plansView" class="hidden space-y-6">
+          <div id="plansLayoutContainer"></div>
+        </div>
+
+        <!-- ==================== SCREEN 8: POLICIES & MANUALS MODULE ==================== -->
+        <div id="policiesView" class="hidden space-y-6">
+          <div id="policiesLayoutContainer"></div>
+        </div>
+
+        <!-- ==================== SCREEN 9: CENTRAL ATTACHMENTS LIBRARY ==================== -->
+        <div id="attachmentsView" class="hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-black text-slate-800 dark:text-white" data-t="attachments_library_title">مكتبة المرفقات التربوية</h2>
+              <p class="text-[10px] text-gray-400 mt-1" data-t="attachments_library_subtitle">إدارة وتصفح جميع المستندات والمرفقات المرفوعة في سجلات الزيارات الصفية والتقارير</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <input type="text" id="attachmentSearchInput" oninput="window.app.filterAttachments()" class="w-64 pl-8 pr-3 py-2 border rounded-xl bg-white dark:bg-gray-800 dark:border-slate-700 text-xs" placeholder="بحث باسم المرفق أو المعلمة...">
+                <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-3 text-gray-400"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 border-b pb-3 dark:border-slate-800" id="attachmentTypeTabs"></div>
+
+          <div class="bg-white dark:bg-gray-800 rounded-3xl border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-900/50 border-b dark:border-slate-700 text-gray-500 font-bold">
+                    <th class="p-4" data-t="file_name">اسم المرفق</th>
+                    <th class="p-4" data-t="file_size">الحجم</th>
+                    <th class="p-4" data-t="file_type">النوع</th>
+                    <th class="p-4" data-t="uploaded_by">بواسطة</th>
+                    <th class="p-4" data-t="upload_date">تاريخ الرفع</th>
+                    <th class="p-4" data-t="visit_reference">الزيارة الصفية</th>
+                    <th class="p-4 text-left" data-t="actions">الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="attachmentsTableBody"></tbody>
+              </table>
+            </div>
+            <div id="attachmentsEmptyState" class="hidden p-12 text-center text-gray-400 italic">
+              <i class="fa-regular fa-folder-open text-4xl text-gray-300 dark:text-gray-600 mb-3 block"></i>
+              <span data-t="no_attachments_found">لا توجد مرفقات مطابقة.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 10: REPORTS DELIVERY TRACKING VIEW ==================== -->
+        <div id="deliveryTrackingView" class="hidden space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-black text-slate-800 dark:text-white">نظام متابعة تسليم تقارير الزيارات</h2>
+              <p class="text-[10px] text-gray-400 mt-1">لوحة تحكم إشرافية لمتابعة الالتزام بتسليم استمارات التقييم وإرسال التنبيهات الفورية</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="window.app.exportDeliveryReportToExcel()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition text-xs flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-file-excel"></i>
+                <span>تصدير Excel</span>
+              </button>
+              <button onclick="window.app.exportDeliveryReportToPdf()" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition text-xs flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>تصدير PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Summary Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+            <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 p-4 rounded-3xl shadow-sm text-right space-y-2">
+              <div class="flex items-center justify-between text-slate-400">
+                <span class="text-[10px] font-semibold">إجمالي الزيارات</span>
+                <i class="fa-solid fa-eye text-sm"></i>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="delKpiTotalVisits" class="text-2xl font-black text-slate-850 dark:text-white">0</span>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 p-4 rounded-3xl shadow-sm text-right space-y-2">
+              <div class="flex items-center justify-between text-emerald-500">
+                <span class="text-[10px] font-semibold text-slate-400">التقارير المسلمة</span>
+                <i class="fa-solid fa-circle-check text-sm"></i>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="delKpiSubmitted" class="text-2xl font-black text-slate-850 dark:text-white">0</span>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 p-4 rounded-3xl shadow-sm text-right space-y-2">
+              <div class="flex items-center justify-between text-red-500">
+                <span class="text-[10px] font-semibold text-slate-400">التقارير المتأخرة</span>
+                <i class="fa-solid fa-triangle-exclamation text-sm"></i>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="delKpiLate" class="text-2xl font-black text-slate-850 dark:text-white">0</span>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 p-4 rounded-3xl shadow-sm text-right space-y-2">
+              <div class="flex items-center justify-between text-yellow-500">
+                <span class="text-[10px] font-semibold text-slate-400">قيد الإعداد</span>
+                <i class="fa-solid fa-spinner text-sm"></i>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="delKpiInProgress" class="text-2xl font-black text-slate-850 dark:text-white">0</span>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 p-4 rounded-3xl shadow-sm text-right space-y-2">
+              <div class="flex items-center justify-between text-indigo-500">
+                <span class="text-[10px] font-semibold text-slate-400">بانتظار الاعتماد</span>
+                <i class="fa-solid fa-hourglass-half text-sm"></i>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="delKpiAwaiting" class="text-2xl font-black text-slate-850 dark:text-white">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filter Panel -->
+          <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-4 shadow-sm text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">المشرفة</label>
+                <select id="delFilterSupervisor" onchange="window.app.filterDeliveryDashboard()" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 outline-none">
+                  <option value="all">الكل</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">مديرة القسم</label>
+                <select id="delFilterPrincipal" onchange="window.app.filterDeliveryDashboard()" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 outline-none">
+                  <option value="all">الكل</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">القسم</label>
+                <select id="delFilterDivision" onchange="window.app.filterDeliveryDashboard()" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 outline-none">
+                  <option value="all">الكل</option>
+                  <option value="private">القسم الأهلي</option>
+                  <option value="diploma">قسم الدبلوما</option>
+                  <option value="kindergarten">قسم رياض الأطفال</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">الحالة</label>
+                <select id="delFilterStatus" onchange="window.app.filterDeliveryDashboard()" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 outline-none">
+                  <option value="all">الكل</option>
+                  <option value="not_started">لم يبدأ</option>
+                  <option value="in_progress">مسودة / قيد الإعداد</option>
+                  <option value="submitted">تم الإرسال</option>
+                  <option value="approved">تمت المراجعة والمعادلة</option>
+                  <option value="late">متأخر</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">الفترة الزمنية</label>
+                <select id="delFilterTime" onchange="window.app.filterDeliveryDashboard()" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 outline-none">
+                  <option value="all">الكل</option>
+                  <option value="today">اليوم</option>
+                  <option value="week">هذا الأسبوع</option>
+                  <option value="month">هذا الشهر</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section Switcher Tabs -->
+          <div class="flex items-center gap-2 border-b dark:border-slate-700 pb-2">
+            <button id="tabDelLateBtn" onclick="window.app.switchDeliveryTab('late')" class="px-4 py-2 border-b-2 border-brand-500 text-brand-650 dark:text-brand-400 font-black text-xs transition">
+              <i class="fa-solid fa-triangle-exclamation"></i> التقارير المتأخرة
+            </button>
+            <button id="tabDelComplianceBtn" onclick="window.app.switchDeliveryTab('compliance')" class="px-4 py-2 text-gray-400 font-bold hover:text-slate-800 dark:hover:text-white text-xs transition">
+              <i class="fa-solid fa-chart-line"></i> نسبة التزام المشرفات
+            </button>
+            <button id="tabDelWarningsBtn" onclick="window.app.switchDeliveryTab('warnings')" class="px-4 py-2 text-gray-400 font-bold hover:text-slate-800 dark:hover:text-white text-xs transition">
+              <i class="fa-solid fa-bell"></i> سجل التنبيهات الصادرة
+            </button>
+          </div>
+
+          <!-- Tab Content 1: Late Reports List -->
+          <div id="panelDelLate" class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-sm space-y-4">
+            <h4 class="font-bold text-xs text-slate-750 dark:text-white">قائمة التقارير المتأخرة بالموعد المحدد</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-right text-gray-500 dark:text-gray-400">
+                <thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-300">
+                  <tr>
+                    <th class="p-4">المشرفة</th>
+                    <th class="p-4">المعلمة</th>
+                    <th class="p-4">تاريخ الزيارة</th>
+                    <th class="p-4">تاريخ الاستحقاق</th>
+                    <th class="p-4 text-center">أيام التأخير</th>
+                    <th class="p-4 text-center">الإجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="delLateTableBody"></tbody>
+              </table>
+            </div>
+            <div id="delLateEmptyState" class="hidden p-8 text-center text-gray-400 italic">
+              <i class="fa-solid fa-square-check text-3xl text-emerald-500 mb-2 block"></i>
+              لا توجد تقارير متأخرة حالياً! التزام تام بالجدول.
+            </div>
+          </div>
+
+          <!-- Tab Content 2: Compliance Rates -->
+          <div id="panelDelCompliance" class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-sm space-y-4 hidden">
+            <h4 class="font-bold text-xs text-slate-750 dark:text-white">جدول نسبة التزام المشرفات بتسليم التقارير</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-right text-gray-500 dark:text-gray-400">
+                <thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-300">
+                  <tr>
+                    <th class="p-4">الاسم</th>
+                    <th class="p-4">الدور الوظيفي</th>
+                    <th class="p-4 text-center">إجمالي الزيارات</th>
+                    <th class="p-4 text-center">المسلمة في الموعد</th>
+                    <th class="p-4 text-center">الزيارات المتأخرة</th>
+                    <th class="p-4 text-center">نسبة الالتزام</th>
+                  </tr>
+                </thead>
+                <tbody id="delComplianceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Tab Content 3: Warnings Logs -->
+          <div id="panelDelWarnings" class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-sm space-y-4 hidden">
+            <h4 class="font-bold text-xs text-slate-750 dark:text-white">سجل التنبيهات الموجهة للمشرفات والمديرات</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-right text-gray-500 dark:text-gray-400">
+                <thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-300">
+                  <tr>
+                    <th class="p-4">المرسل</th>
+                    <th class="p-4">المستلم</th>
+                    <th class="p-4">تاريخ الإرسال</th>
+                    <th class="p-4">سبب التنبيه</th>
+                    <th class="p-4 text-center">الأولوية</th>
+                    <th class="p-4 text-center">حالة القراءة</th>
+                    <th class="p-4 text-center">حالة الرد</th>
+                  </tr>
+                </thead>
+                <tbody id="delWarningsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 11: SEND MANUAL WARNING MODAL ==================== -->
+        <div id="warningFormModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[850] hidden flex items-center justify-center p-4">
+          <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-8 shadow-2xl animate-fade-in text-xs space-y-4">
+            <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-red-500"></i> إرسال تنبيه يدوي بخصوص تسليم التقرير</h3>
+            
+            <div class="space-y-3">
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">اسم المستلم</label>
+                <input type="text" id="warnRecipientName" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 font-semibold" readonly>
+                <input type="hidden" id="warnRecipientId">
+                <input type="hidden" id="warnVisitId">
+              </div>
+              
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">عنوان التنبيه</label>
+                <input type="text" id="warnTitle" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="مثال: تنبيه تأخر تقرير زيارة المعلمة...">
+              </div>
+              
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">سبب التنبيه</label>
+                <input type="text" id="warnReason" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="تجاوز المهلة المحددة للتسليم...">
+              </div>
+
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">درجة الأولوية</label>
+                <select id="warnPriority" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700 outline-none">
+                  <option value="normal">عادي</option>
+                  <option value="urgent">عاجل</option>
+                  <option value="very_urgent">عاجل جداً</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">نص الرسالة</label>
+                <textarea id="warnMessage" class="w-full h-24 p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="تفاصيل التوجيه للمشرفة..."></textarea>
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                <input type="checkbox" id="warnRequestReply" class="accent-indigo-650 rounded">
+                <label for="warnRequestReply" class="font-semibold text-slate-800 dark:text-white">طلب رد وتوضيح سبب التأخير</label>
+              </div>
+
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">تحديد موعد جديد للتسليم (اختياري)</label>
+                <input type="date" id="warnExtendDueDate" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button onclick="window.app.submitManualWarningForm()" class="px-5 py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl font-bold transition shadow-md">إرسال التنبيه</button>
+              <button onclick="window.app.closeWarningFormModal()" class="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-650 dark:text-white rounded-xl font-bold transition">إلغاء</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 12: PRINCIPAL REJECTION MODAL ==================== -->
+        <div id="principalRejectionModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[850] hidden flex items-center justify-center p-4">
+          <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-8 shadow-2xl animate-fade-in text-xs space-y-4">
+            <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5"><i class="fa-solid fa-rotate-left text-orange-500"></i> إعادة التقرير للمشرفة للتعديل</h3>
+            
+            <div class="space-y-3">
+              <input type="hidden" id="rejectionVisitId">
+              <input type="hidden" id="rejectionSupervisorId">
+              
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">سبب الإعادة</label>
+                <textarea id="rejectionReason" class="w-full h-16 p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="مثال: يرجى توضيح التوصيات الفنية بصورة أدق..."></textarea>
+              </div>
+
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">البنود المطلوب تعديلها</label>
+                <textarea id="rejectionItems" class="w-full h-16 p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="مثال: البند 2 و 5 في المجال الأول..."></textarea>
+              </div>
+              
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">الملاحظات والتوجيهات</label>
+                <textarea id="rejectionNotes" class="w-full h-16 p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="اكتب الملاحظات والتوجيهات الفنية للمشرفة..."></textarea>
+              </div>
+
+              <div>
+                <label class="block text-gray-400 font-semibold mb-1">موعد إعادة الإرسال المحدد</label>
+                <input type="date" id="rejectionDeadline" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button onclick="window.app.submitPrincipalRejectionForm()" class="px-5 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-xl font-bold transition shadow-md">إرسال التوجيه</button>
+              <button onclick="document.getElementById('principalRejectionModal').classList.add('hidden')" class="px-4 py-2 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-650 dark:text-white rounded-xl font-bold transition">إلغاء</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 7: EDIT/CREATE USER MODAL ==================== -->
+        <div id="userFormModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[800] hidden flex items-center justify-center p-4">
+          <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-md w-full p-8 shadow-2xl animate-fade-in text-xs space-y-4">
+            <h3 id="userModalTitle" class="text-sm font-bold text-slate-800 dark:text-white">إضافة مستخدمة جديدة</h3>
+            
+            <div class="space-y-3">
+              <div>
+                <label class="block text-gray-500 font-semibold mb-1" data-t="username">اسم المستخدم</label>
+                <input type="text" id="userModalUsername" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+              </div>
+              <div>
+                <label class="block text-gray-500 font-semibold mb-1">الاسم الكامل (عربي)</label>
+                <input type="text" id="userModalNameAr" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+              </div>
+              <div>
+                <label class="block text-gray-500 font-semibold mb-1">الاسم الكامل (إنجليزي)</label>
+                <input type="text" id="userModalNameEn" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+              </div>
+              <div>
+                <label class="block text-gray-500 font-semibold mb-1">البريد الإلكتروني</label>
+                <input type="email" id="userModalEmail" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+              </div>
+              <div>
+                <label class="block text-gray-500 font-semibold mb-1" data-t="role">الدور</label>
+                <select id="userModalRoleSelect" onchange="handleUserRoleChange()" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                  <option value="teacher">معلمة</option>
+                  <option value="supervisor">مشرفة تربوية</option>
+                  <option value="principal">مديرة مدرسة</option>
+                  <option value="director">مديرة الشؤون التعليمية</option>
+                </select>
+              </div>
+              <div id="userModalSchoolSection">
+                <label class="block text-gray-500 font-semibold mb-1" data-t="school">المدرسة المرتبطة</label>
+                <select id="userModalSchoolSelect" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700"></select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4">
+              <button onclick="closeUserModal()" class="px-4 py-2 border rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 dark:border-slate-700 font-semibold" data-t="cancel">إلغاء</button>
+              <button onclick="submitUserModalForm()" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-lg transition" data-t="save">حفظ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 7: OBSERVATION DETAIL VIEW ==================== -->
+        <div id="observationDetailsContainer" class="hidden space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4 no-print">
+            <button onclick="switchView('observations')" class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg text-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+              <i class="fa-solid fa-arrow-right rtl:inline-block ltr:hidden"></i>
+              <i class="fa-solid fa-arrow-left ltr:inline-block rtl:hidden"></i> <span data-t="back">رجوع</span>
+            </button>
+            <div class="flex items-center gap-3">
+              <button id="detExportWordBtn" class="px-3 py-1.5 bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold rounded-lg transition">
+                <i class="fa-solid fa-file-word"></i> <span data-t="rep_word">تصدير Word</span>
+              </button>
+              <button id="detExportPdfBtn" class="px-3 py-1.5 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold rounded-lg transition">
+                <i class="fa-solid fa-print"></i> <span data-t="rep_print">طباعة التقرير</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Printable Area Container -->
+          <div id="observationReportPrintableArea" class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-8 shadow-sm space-y-8 max-w-4xl mx-auto">
+            
+            <!-- Letterhead header print decoration -->
+            <div class="flex items-center justify-between border-b-2 border-slate-900 pb-4">
+              <div class="text-right rtl:text-right text-[10px] text-slate-500 font-bold space-y-1">
+                <p>وزارة التعليم والتربية والتدريب</p>
+                <p>إدارة مدارس دانة العلوم</p>
+                <p>قسم الإشراف التربوي والتطوير</p>
+              </div>
+              <div class="flex flex-col items-center">
+                <img src="./logo.png" alt="Danat logo" class="h-16 object-contain mb-1">
+                <h3 class="font-extrabold text-xs text-slate-900 dark:text-white" data-t="brandShort">مدارس دانة العلوم</h3>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white" data-t="form_title">استمارة تقييم الزيارة الصفية</h2>
+              <p class="text-xs text-slate-500 mt-1" data-t="form_subtitle">تقييم أداء المعلمة داخل الصف وفق المعايير التربوية</p>
+            </div>
+
+            <!-- Meta details grid -->
+            <div>
+              <h4 class="font-bold text-xs text-brand-500 dark:text-brand-400 mb-3" data-t="form_teacher_info">معلومات المعلمة المهنية</h4>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+                <div><span class="text-gray-400" data-t="role_teacher">المعلمة:</span> <strong id="detTeacherName" class="text-slate-800 dark:text-white"></strong></div>
+                <div><span class="text-gray-400" data-t="form_subject">المادة:</span> <strong id="detSubject" class="text-slate-800 dark:text-white"></strong></div>
+                <div><span class="text-gray-400" data-t="form_grade">الصف:</span> <strong id="detGrade" class="text-slate-800 dark:text-white"></strong></div>
+                <div><span class="text-gray-400" data-t="form_class_sec">الفصل:</span> <strong id="detClass" class="text-slate-800 dark:text-white"></strong></div>
+                
+                <div class="col-span-2"><span class="text-gray-400" data-t="form_lesson_title">موضوع الدرس:</span> <strong id="detLessonTitle" class="text-slate-800 dark:text-white"></strong></div>
+                <div><span class="text-gray-400" data-t="form_student_count">عدد الطالبات:</span> <strong id="detStudentCount" class="text-slate-800 dark:text-white"></strong></div>
+                <div><span class="text-gray-400" data-t="form_visit_date">التاريخ:</span> <strong id="detVisitDate" class="text-slate-800 dark:text-white"></strong></div>
+                
+                <div><span class="text-gray-400" data-t="form_visit_type">نوع الزيارة:</span> <strong id="detVisitType" class="text-slate-800 dark:text-white"></strong></div>
+                <div><span class="text-gray-400" data-t="form_obs_duration">مدة الملاحظة:</span> <strong id="detObsDuration" class="text-slate-800 dark:text-white"></strong></div>
+                <div><span class="text-gray-400" data-t="form_observer_name">اسم المقيمة:</span> <strong id="detObserverName" class="text-slate-800 dark:text-white"></strong></div>
+                <div><span class="text-gray-400" data-t="form_observer_position">وظيفة المقيمة:</span> <strong id="detObserverRole" class="text-slate-800 dark:text-white"></strong></div>
+              </div>
+            </div>
+
+            <!-- Monitoring Info -->
+            <div id="detDelayMonitoringSection" class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl flex items-center justify-between text-xs">
+              <span class="text-gray-500"><strong data-t="form_time_diff">الفارق الزمني للتسليم:</strong> <span id="detTimeDiff" class="text-slate-950 dark:text-white font-bold"></span></span>
+              <span id="detLateStatusBadge"></span>
+            </div>
+
+            <!-- Core Score stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center border-y border-dashed border-slate-200 dark:border-slate-800 py-6">
+              <div>
+                <span class="text-xs text-gray-500 font-semibold" data-t="form_performance_percentage">النسبة المئوية للأداء</span>
+                <p id="detScorePct" class="text-3xl font-extrabold text-brand-500 mt-1">0%</p>
+              </div>
+              <div>
+                <span class="text-xs text-gray-500 font-semibold" data-t="form_avg_score">المعدل العام</span>
+                <p id="detScoreAvg" class="text-3xl font-extrabold text-slate-800 dark:text-white mt-1">0 / 5</p>
+              </div>
+              <div class="flex flex-col items-center justify-center">
+                <span class="text-xs text-gray-500 font-semibold" data-t="form_performance_level">المستوى التقديري</span>
+                <div class="mt-1"><span id="detScoreLevel" class="px-3 py-1.5 rounded-xl font-bold text-xs">مقبول</span></div>
+              </div>
+            </div>
+
+            <!-- Domain ratings table list -->
+            <div>
+              <h4 class="font-bold text-xs text-brand-500 dark:text-brand-400 mb-3" data-t="form_eval_table">تفصيل معايير مجالات التقييم الـ 13</h4>
+              <div class="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                <table class="w-full text-left rtl:text-right text-xs">
+                  <thead class="bg-slate-50 dark:bg-slate-900 text-gray-500">
+                    <tr>
+                      <th class="px-4 py-3">مجال التقييم الأساسي</th>
+                      <th class="px-4 py-3 text-center">الدرجة</th>
+                      <th class="px-4 py-3">ترميز الحالة الملون</th>
+                    </tr>
+                  </thead>
+                  <tbody id="detDomainsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Comments and Notes -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs leading-relaxed">
+              <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-2xl bg-slate-50/50 dark:bg-slate-900/30">
+                <h5 class="font-bold text-slate-800 dark:text-white mb-2" data-t="form_notes">ملاحظات الدرس</h5>
+                <p id="detNotesText" class="text-gray-600 dark:text-gray-300"></p>
+              </div>
+              
+              <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-2xl bg-slate-50/50 dark:bg-slate-900/30">
+                <h5 class="font-bold text-slate-800 dark:text-white mb-2" data-t="form_strengths">نقاط القوة</h5>
+                <!-- FIXED ID HERE: Renamed detNotesText to detStrengthsText -->
+                <p id="detStrengthsText" class="text-gray-600 dark:text-gray-300"></p>
+              </div>
+
+              <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-2xl bg-slate-50/50 dark:bg-slate-900/30">
+                <h5 class="font-bold text-slate-800 dark:text-white mb-2" data-t="form_improvement_areas">جوانب التطوير</h5>
+                <p id="detImprovementsText" class="text-gray-600 dark:text-gray-300"></p>
+              </div>
+
+              <div class="p-4 border border-slate-200 dark:border-slate-700 rounded-2xl bg-slate-50/50 dark:bg-slate-900/30">
+                <h5 class="font-bold text-slate-800 dark:text-white mb-2" data-t="form_recommendations">التوصيات</h5>
+                <p id="detRecommendationsText" class="text-gray-600 dark:text-gray-300"></p>
+              </div>
+            </div>
+
+            <!-- Attachments Section -->
+            <div id="detAttachmentsSection" class="p-4 border border-slate-200 dark:border-slate-700 rounded-2xl bg-slate-50/50 dark:bg-slate-900/30 text-xs">
+              <h5 class="font-bold text-slate-800 dark:text-white mb-3"><i class="fa-solid fa-paperclip text-indigo-500"></i> المرفقات والمستندات المصاحبة</h5>
+              <div id="detAttachmentsList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+
+            <!-- Action Intervention Plan -->
+            <div id="detActionPlanSection" class="p-6 border border-brand-200 dark:border-brand-900 rounded-2xl bg-brand-50/30 dark:bg-brand-950/10 text-xs hidden">
+              <h5 class="font-bold text-brand-700 dark:text-brand-300 flex items-center gap-2 mb-3"><i class="fa-solid fa-bullseye"></i> خطة التدخل والتحسين الفوري</h5>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-slate-700 dark:text-gray-400">
+                <p><strong>الهدف:</strong> <span id="detPlanGoal"></span></p>
+                <p><strong>النشاط المقترح:</strong> <span id="detPlanActivity"></span></p>
+                <p><strong>المسؤول:</strong> <span id="detPlanResponsible"></span></p>
+                <p><strong>تاريخ الإنجاز:</strong> <span id="detPlanTargetDate"></span></p>
+                <p><strong>الشواهد:</strong> <span id="detPlanEvidence"></span></p>
+                <p><strong>الحالة:</strong> <span id="detPlanStatus" class="font-bold text-brand-500"></span></p>
+              </div>
+            </div>
+
+            <!-- Classroom Supervision Conference View -->
+            <div id="detConferenceSection" class="p-6 border border-indigo-200 dark:border-indigo-900 rounded-2xl bg-indigo-50/10 dark:bg-indigo-950/10 text-xs hidden">
+              <h5 class="font-bold text-indigo-700 dark:text-indigo-300 flex items-center gap-2 mb-3"><i class="fa-solid fa-comments"></i> المداولة الإشرافية</h5>
+              <div id="detConferenceContent" class="space-y-4">
+                <!-- Content injected dynamically via Javascript -->
+              </div>
+            </div>
+
+            <!-- AI consultant display under report print -->
+            <div class="p-6 border border-slate-800 rounded-2xl bg-slate-900 text-white text-xs space-y-4 no-print bg-slate-950">
+              <h5 class="font-bold text-brand-200 flex items-center gap-1.5 border-b border-slate-800 pb-2"><i class="fa-solid fa-wand-magic-sparkles text-brand-accent animate-pulse"></i> ملخص التحليلات الذكي (AI)</h5>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-slate-300">
+                <div>
+                  <h6 class="font-bold text-indigo-300">النقاط الإثرائية الموصى بها</h6>
+                  <ul id="detAiStrengthsList" class="list-disc list-inside space-y-1 text-[11px] mt-1.5 text-slate-300"></ul>
+                </div>
+                <div>
+                  <h6 class="font-bold text-brand-accent">جوانب الضعف المرصودة</h6>
+                  <ul id="detAiWeaknessList" class="list-disc list-inside space-y-1 text-[11px] mt-1.5 text-slate-300"></ul>
+                </div>
+                <div class="sm:col-span-2">
+                  <h6 class="font-bold text-purple-400">الدورات التدريبية الموصى بها</h6>
+                  <ul id="detAiPDList" class="list-disc list-inside space-y-1 text-[11px] mt-1.5 text-slate-300"></ul>
+                </div>
+                <div class="sm:col-span-2">
+                  <h6 class="font-bold text-emerald-450">استراتيجيات التدريس المقترحة</h6>
+                  <ul id="detAiPdStrategies" class="list-disc list-inside space-y-1 text-[11px] mt-1.5 text-slate-300"></ul>
+                </div>
+              </div>
+              <div class="flex items-center justify-between border-t border-slate-800 pt-3 text-[10px]">
+                <span class="text-gray-400">مستوى الخطر التعليمي: <strong id="detAiRiskLevel" class="text-white"></strong></span>
+                <span id="detAiRiskMessage" class="text-gray-500 italic"></span>
+                <span class="text-gray-400">الدرجة المتوقعة القادمة: <strong id="detAiPrediction" class="text-white"></strong></span>
+              </div>
+            </div>
+
+            <!-- DIGITAL SIGNATURE PANEL -->
+            <div class="pt-8 border-t border-dashed border-slate-200 dark:border-slate-800 no-print">
+              
+              <div id="teacherAckInputContainer" class="p-6 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 rounded-3xl space-y-3 hidden">
+                <h5 class="font-bold text-xs text-slate-800 dark:text-white" data-t="ack_title">إقرار ومراجعة التقرير</h5>
+                <p class="text-xs text-gray-500" data-t="ack_text">أقر بأنني قد اطلعت على تقرير الزيارة وتناقشت مع الملاحظة حول التوصيات.</p>
+                <textarea id="teacherAckComment" class="w-full text-xs p-3 border rounded-xl bg-white dark:bg-gray-800 dark:border-slate-700 focus:outline-none" placeholder="اكتب تعليقك هنا أو مرئياتك حول الزيارة (اختياري)..." data-t="ack_comment_placeholder"></textarea>
+                <button onclick="submitTeacherAcknowledgment()" class="px-5 py-2.5 bg-green-650 hover:bg-green-700 text-white font-bold text-xs rounded-xl shadow-md transition" data-t="ack_button">توقيع رقمي للموافقة والإقرار بالاستلام</button>
+              </div>
+
+              <div id="teacherSignatureDisplay" class="hidden"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 8: OBSERVATION ENTRY FORM ==================== -->
+        <div id="observationFormContainer" class="hidden space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h2 id="obsFormTitleText" class="text-lg font-bold text-slate-800 dark:text-white" data-t="form_title">استمارة زيارة صفية رقمية جديدة</h2>
+              <p class="text-xs text-gray-500 mt-1">تعبئة محاور التقييم الـ 13 وإسناد النقاط والأهداف</p>
+            </div>
+            <button onclick="cancelObservationForm()" class="px-3 py-1.5 border border-slate-200 dark:border-slate-700 rounded-lg text-xs hover:bg-slate-50 dark:hover:bg-slate-800 transition" data-t="cancel">إلغاء</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto items-start">
+            
+            <!-- Left panel: evaluation scores details -->
+            <div id="formObservationScoringArea" class="lg:col-span-2 bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-sm space-y-6">
+              <h4 class="font-bold text-xs text-slate-700 dark:text-white pb-3 border-b" data-t="form_eval_table">معايير التقييم الأساسية</h4>
+              <div id="formCriteriaTableContainer" class="space-y-4"></div>
+            </div>
+
+            <!-- Right panel: general metadata settings -->
+            <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl p-6 shadow-sm space-y-6 text-xs">
+              
+              <div>
+                <h5 class="font-bold text-slate-800 dark:text-white mb-3" data-t="form_teacher_info">بيانات الدرس الأساسية</h5>
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-1" data-t="role_teacher">المعلمة</label>
+                    <select id="obsTeacherSelect" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 font-semibold outline-none"></select>
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-1" data-t="form_subject">المادة</label>
+                    <input type="text" id="obsSubject" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700" readonly>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-1" data-t="form_grade">الصف</label>
+                      <input type="text" id="obsGrade" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-1" data-t="form_class_sec">الشعبة</label>
+                      <input type="text" id="obsClassSection" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-1" data-t="form_lesson_title">موضوع الدرس</label>
+                    <input type="text" id="obsLessonTitle" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700" placeholder="اكتب عنوان الدرس...">
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-1" data-t="form_student_count">عدد الطالبات</label>
+                    <input type="number" id="obsStudentCount" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-1" data-t="form_visit_date">التاريخ</label>
+                      <input type="date" id="obsVisitDate" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-1" data-t="form_visit_time">وقت الزيارة</label>
+                      <input type="time" id="obsVisitTime" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2">
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-1" data-t="form_obs_start">البدء</label>
+                      <input type="time" id="obsStart" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-1" data-t="form_obs_end">الانتهاء</label>
+                      <input type="time" id="obsEnd" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-1" data-t="form_obs_duration">المدة</label>
+                      <input type="number" id="obsDuration" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Notes & Voice records -->
+              <div class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3">
+                <h5 class="font-bold text-slate-800 dark:text-white" data-t="form_notes">ملاحظات الدرس وتوجيهات المقيمة</h5>
+                <textarea id="obsNotes" class="w-full h-24 p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700" placeholder="توجيهات الشرح، طريقة الشرح، البيئة الصفية..."></textarea>
+                
+                <div>
+                  <button type="button" id="voiceRecordBtn" onclick="toggleVoiceRecording()" class="w-full py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 dark:bg-brand-900/10 dark:text-brand-400 rounded-lg transition font-semibold flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-microphone"></i> <span data-t="form_record_voice">تسجيل ملاحظة صوتية</span>
+                  </button>
+                  <p id="voiceRecordIndicator" class="text-[10px] text-red-500 mt-1 text-center hidden animate-pulse font-semibold" data-t="form_voice_recording">جاري تسجيل الصوت...</p>
+                </div>
+
+                <div>
+                  <label class="block text-gray-500 font-semibold mb-1" data-t="form_attachments">صور السبورة والمرفقات</label>
+                  <input type="file" id="obsMockFileInput" onchange="handleMockFileUpload()" class="w-full text-[11px] text-gray-500 file:mr-2 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-slate-100 file:text-slate-750 hover:file:bg-slate-200">
+                  <div id="formAttachmentsList" class="flex flex-wrap gap-2 mt-2"></div>
+                </div>
+              </div>
+
+              <!-- Strengths / Improvements -->
+              <div class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3">
+                <div>
+                  <label class="block text-gray-500 font-semibold mb-1" data-t="form_strengths">نقاط القوة البارزة</label>
+                  <textarea id="obsStrengths" class="w-full h-16 p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700" placeholder="1. ...&#10;2. ..."></textarea>
+                </div>
+                <div>
+                  <label class="block text-gray-500 font-semibold mb-1" data-t="form_improvement_areas">جوانب التطوير المستهدفة</label>
+                  <textarea id="obsImprovements" class="w-full h-16 p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700" placeholder="1. ...&#10;2. ..."></textarea>
+                </div>
+                <div>
+                  <label class="block text-gray-500 font-semibold mb-1" data-t="form_recommendations">التوصيات والإجراءات</label>
+                  <textarea id="obsRecommendations" class="w-full h-16 p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700" placeholder="1. ...&#10;2. ..."></textarea>
+                </div>
+              </div>
+
+              <!-- Action Plan builder -->
+              <div id="formObservationPlanArea" class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3 bg-brand-50/20 dark:bg-brand-950/5 p-3 rounded-xl">
+                <h5 class="font-bold text-brand-700 dark:text-brand-400" data-t="form_action_plan">خطة التدخل والتحسين الفوري</h5>
+                <div>
+                  <label class="block text-gray-500 font-semibold mb-0.5" data-t="form_plan_goal">الهدف التطويري</label>
+                  <input type="text" id="planGoal" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                </div>
+                <div>
+                  <label class="block text-gray-500 font-semibold mb-0.5" data-t="form_plan_activity">النشاط/الدورة المقترحة</label>
+                  <input type="text" id="planActivity" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5" data-t="form_plan_responsible">المسؤول</label>
+                    <input type="text" id="planResponsible" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5" data-t="form_plan_target_date">تاريخ الإنجاز</label>
+                    <input type="date" id="planTargetDate" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-gray-500 font-semibold mb-0.5" data-t="form_plan_status">حالة الخطة</label>
+                  <select id="planStatus" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                    <option value="pending">قيد الانتظار</option>
+                    <option value="progress">جاري العمل</option>
+                    <option value="done">تم التنفيذ</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-gray-500 font-semibold mb-0.5" data-t="form_plan_evidence">شواهد وأدلة التنفيذ</label>
+                  <input type="text" id="planEvidence" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                <div>
+                  <label class="block text-gray-500 font-semibold mb-0.5" data-t="form_plan_evidence">شواهد وأدلة التنفيذ</label>
+                  <input type="text" id="planEvidence" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                </div>
+              </div>
+
+              <!-- Classroom Supervision Conference (المداولة الإشرافية) -->
+              <div class="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3 bg-indigo-50/20 dark:bg-indigo-950/5 p-3 rounded-xl text-xs">
+                <h5 class="font-bold text-indigo-700 dark:text-indigo-400">المداولة الإشرافية</h5>
+                
+                <div>
+                  <label class="block text-gray-500 font-semibold mb-1">هل تمت المداولة الإشرافية؟</label>
+                  <div class="flex gap-4 mt-1">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="confStatus" value="yes" checked onchange="window.app.toggleConferenceFields()" class="accent-indigo-650">
+                      <span>نعم</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="confStatus" value="no" onchange="window.app.toggleConferenceFields()" class="accent-indigo-650">
+                      <span>لا</span>
+                    </label>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                      <input type="radio" name="confStatus" value="postponed" onchange="window.app.toggleConferenceFields()" class="accent-indigo-650">
+                      <span>تأجلت</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Sub-panel for YES -->
+                <div id="confYesPanel" class="space-y-3">
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-0.5">تاريخ المداولة</label>
+                      <input type="date" id="confDate" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-0.5">وقت المداولة</label>
+                      <input type="time" id="confTime" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-0.5">مدة المداولة (بالدقائق)</label>
+                      <input type="number" id="confDuration" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="مثال: 30">
+                    </div>
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-0.5">مكان المداولة</label>
+                      <input type="text" id="confLocation" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="غرفة المعلمات، مكتب الإشراف...">
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5">أبرز نقاط النقاش</label>
+                    <textarea id="confPoints" class="w-full h-16 p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="النقاط التي تمت مناقشتها مع المعلمة..."></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5">نقاط القوة</label>
+                    <textarea id="confStrengths" class="w-full h-16 p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="جوانب القوة الفنية لدى المعلمة..."></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5">فرص التحسين</label>
+                    <textarea id="confImprovements" class="w-full h-16 p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="فرص النمو الفني المطلوب التركيز عليها..."></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5">التوصيات</label>
+                    <textarea id="confRecommendations" class="w-full h-16 p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="توصيات عملية ومحددة..."></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5">خطة المتابعة</label>
+                    <textarea id="confFollowUp" class="w-full h-16 p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="موعد الزيارة القادمة وأوجه الدعم..."></textarea>
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5">توقيع المشرفة (الاسم ثلاثي)</label>
+                    <input type="text" id="confSupervisorSig" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="أدخل اسمك لاعتماد التوقيع">
+                  </div>
+                  <div>
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer mt-1">
+                      <input type="checkbox" id="confTeacherAck" class="accent-indigo-650 rounded">
+                      <span class="font-bold text-slate-800 dark:text-white">إقرار المعلمة بالاطلاع والموافقة</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Sub-panel for NO -->
+                <div id="confNoPanel" class="space-y-3 hidden">
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5">سبب عدم إجراء المداولة الإشرافية</label>
+                    <textarea id="confNoReason" class="w-full h-20 p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="يرجى توضيح سبب عدم إتمام المداولة..."></textarea>
+                  </div>
+                </div>
+
+                <!-- Sub-panel for POSTPONED -->
+                <div id="confPostponedPanel" class="space-y-3 hidden">
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5">سبب التأجيل</label>
+                    <textarea id="confPostponedReason" class="w-full h-16 p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="لماذا تم تأجيل المداولة؟..."></textarea>
+                  </div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-0.5">التاريخ الجديد المقترح</label>
+                      <input type="date" id="confNewDate" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                    <div>
+                      <label class="block text-gray-500 font-semibold mb-0.5">الوقت المقترح</label>
+                      <input type="time" id="confNewTime" class="w-full p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700">
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-gray-500 font-semibold mb-0.5">ملاحظات إضافية</label>
+                    <textarea id="confAdditionalNotes" class="w-full h-16 p-2 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-700" placeholder="أي تفاصيل تنسيقية أخرى..."></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Score Calculator Badge card -->
+              <div id="formObservationLiveScoreCard" class="border border-slate-200 dark:border-slate-700 rounded-2xl p-4 bg-slate-50 dark:bg-slate-900 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400" data-t="form_performance_percentage">النسبة المئوية:</span>
+                  <strong id="formLivePct" class="text-lg text-brand-500">0%</strong>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-gray-400" data-t="form_avg_score">المعدل العام:</span>
+                  <strong id="formLiveAvg" class="text-lg text-slate-800 dark:text-white">0 / 5</strong>
+                </div>
+                <div class="flex items-center justify-between pt-1 border-t border-dashed">
+                  <span class="text-gray-400" data-t="form_performance_level">المستوى:</span>
+                  <span id="formLiveLevel" class="px-2 py-0.5 rounded text-[10px]">مقبول</span>
+                </div>
+              </div>
+
+              <!-- Actions triggers -->
+              <div class="space-y-2 pt-2 border-t">
+                <button type="button" onclick="submitObservationForm('submitted')" class="w-full py-3 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl shadow-lg transition text-xs" data-t="form_submit">إرسال التقرير واعتماده</button>
+                <button type="button" onclick="submitObservationForm('draft')" class="w-full py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-750 dark:text-white font-bold rounded-xl transition text-[11px]" data-t="form_save_draft">حفظ كمسودة</button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN 13: URGENT ESCALATIONS SYSTEM ==================== -->
+        <div id="escalationsView" class="hidden space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800 dark:text-white">نظام البلاغات العاجلة والمتابعة</h2>
+              <p class="text-xs text-gray-500 mt-1">إرسال ومتابعة البلاغات والتقارير العاجلة بين المشرفات ومديرات الأقسام بمتابعة ورقابة الإدارة العامة</p>
+            </div>
+          </div>
+
+          <!-- Dashboard metrics cards panel (لوحة المتابعة) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 animate-fade-in" id="escMetricsContainer">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Control Bar / Filters -->
+          <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex flex-wrap gap-4 items-center justify-between">
+            <div class="flex flex-wrap gap-2" id="escInboxTabs">
+              <!-- Rendered via JS -->
+            </div>
+            
+            <div class="flex flex-wrap gap-2 items-center flex-1 lg:justify-end">
+              <input type="text" id="escSearchInput" oninput="window.app.filterEscalationsList()" class="text-xs p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 w-full sm:w-44" placeholder="البحث برقم أو عنوان البلاغ...">
+              
+              <select id="escPriorityFilter" onchange="window.app.filterEscalationsList()" class="text-xs p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                <option value="all">الأهمية (الكل)</option>
+                <option value="normal">عادي</option>
+                <option value="important">مهم</option>
+                <option value="urgent">عاجل</option>
+                <option value="very_urgent">عاجل جداً</option>
+              </select>
+
+              <select id="escStatusFilter" onchange="window.app.filterEscalationsList()" class="text-xs p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700">
+                <option value="all">الحالة (الكل)</option>
+                <option value="new">جديد</option>
+                <option value="received">تم الاستلام</option>
+                <option value="in_progress">قيد المتابعة</option>
+                <option value="replied">تم الرد</option>
+                <option value="closed">مغلق</option>
+                <option value="archived">مؤرشف</option>
+              </select>
+
+              <button onclick="window.app.openCreateEscalationModal()" class="px-4 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-plus"></i> إنشاء بلاغ جديد
+              </button>
+
+              <button onclick="window.app.exportEscalationsToExcel()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-1.5 shrink-0">
+                <i class="fa-solid fa-file-excel"></i> تصدير Excel
+              </button>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto w-full">
+              <table class="w-full text-xs text-right text-gray-500 dark:text-gray-400">
+                <thead class="bg-gray-50 dark:bg-gray-900 text-gray-700 dark:text-gray-300">
+                  <tr>
+                    <th scope="col" class="px-4 py-3">رقم البلاغ</th>
+                    <th scope="col" class="px-4 py-3">عنوان البلاغ والنوع</th>
+                    <th scope="col" class="px-4 py-3">المرسل</th>
+                    <th scope="col" class="px-4 py-3">المستلم</th>
+                    <th scope="col" class="px-4 py-3">القسم والمرحلة</th>
+                    <th scope="col" class="px-4 py-3">تاريخ الإرسال</th>
+                    <th scope="col" class="px-4 py-3 text-center">درجة الأهمية</th>
+                    <th scope="col" class="px-4 py-3 text-center">الحالة</th>
+                    <th scope="col" class="px-4 py-3 text-center">الإجراءات</th>
+                  </tr>
+                </thead>
+                <tbody id="escalationsTableBody">
+                  <!-- Dynamically rendered -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN: TEACHER SELF-EVALUATION SYSTEM ==================== -->
+        <div id="selfEvaluationView" class="hidden space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800 dark:text-white">نظام التقييم الذاتي للمعلمات والأداء الوظيفي</h2>
+              <p class="text-xs text-gray-500 mt-1">دورة تقييم إلكترونية متكاملة للمعلمات واللجان الإشرافية ومديرات المراحل والقطاعات التعليمية</p>
+            </div>
+            <div id="selfEvalActionHeader" class="flex gap-2">
+              <!-- Dynamically populated, e.g. Start Self-Eval Button -->
+            </div>
+          </div>
+
+          <!-- Quick Metrics Cards (لوحة المتابعة السريعة) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in" id="selfEvalMetricsContainer">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- Section Tabs (Active Queue, Final Reports, Analytics Dashboard) -->
+          <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex flex-col gap-4">
+            <div class="flex flex-wrap gap-2 border-b pb-3" id="selfEvalViewTabs">
+              <button onclick="window.app.toggleSelfEvalTab('queue')" id="tabSelfEvalQueue" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-500 text-white shadow-md">طلبات التقييم والمراجعة</button>
+              <button onclick="window.app.toggleSelfEvalTab('reports')" id="tabSelfEvalReports" class="px-4 py-2 rounded-xl text-xs font-bold transition hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-gray-300">التقارير السنوية والأرشيف</button>
+              <button onclick="window.app.toggleSelfEvalTab('analytics')" id="tabSelfEvalAnalytics" class="px-4 py-2 rounded-xl text-xs font-bold transition hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-gray-300">مؤشرات أداء التقييم</button>
+            </div>
+
+            <!-- TAB 1: Queue Table -->
+            <div id="selfEvalQueueSubView" class="space-y-4">
+              <div class="flex flex-wrap gap-2 items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <input type="text" id="searchSelfEvalInput" oninput="window.app.filterSelfEvalList()" class="p-2 border rounded-lg text-xs bg-slate-50 dark:bg-slate-900 dark:border-slate-700 text-slate-800 dark:text-white" placeholder="البحث باسم المعلمة...">
+                  <select id="filterSelfEvalStatus" onchange="window.app.filterSelfEvalList()" class="p-2 border rounded-lg text-xs bg-slate-50 dark:bg-slate-900 dark:border-slate-700 text-slate-800 dark:text-white">
+                    <option value="all">كل الحالات</option>
+                    <option value="draft">مسودة</option>
+                    <option value="submitted_to_committee">معلق لدى اللجنة</option>
+                    <option value="committee_approved">معتمد من اللجنة</option>
+                    <option value="principal_approved">معتمد نهائياً</option>
+                    <option value="returned_for_revision">معاد للتعديل</option>
+                  </select>
+                  <select id="filterSelfEvalTerm" onchange="window.app.filterSelfEvalList()" class="p-2 border rounded-lg text-xs bg-slate-50 dark:bg-slate-900 dark:border-slate-700 text-slate-800 dark:text-white">
+                    <option value="all">كل الفصول</option>
+                    <option value="1">الفصل الدراسي الأول</option>
+                    <option value="2">الفصل الدراسي الثاني</option>
+                  </select>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="window.app.exportAppraisalToExcel()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold flex items-center gap-1.5 transition text-xs shadow-sm">
+                    <i class="fa-solid fa-file-excel"></i> تصدير إكسل Excel
+                  </button>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto border dark:border-slate-750 rounded-2xl shadow-sm">
+                <table class="w-full text-right border-collapse text-xs">
+                  <thead class="bg-slate-50 dark:bg-slate-900 text-slate-500 font-bold border-b dark:border-slate-750">
+                    <tr>
+                      <th class="px-4 py-3">رقم التقييم</th>
+                      <th class="px-4 py-3">المعلمة</th>
+                      <th class="px-4 py-3">القسم / التخصص</th>
+                      <th class="px-4 py-3">الفصل</th>
+                      <th class="px-4 py-3 text-center">التقييم الذاتي</th>
+                      <th class="px-4 py-3 text-center">تقييم اللجنة</th>
+                      <th class="px-4 py-3 text-center">المستوى</th>
+                      <th class="px-4 py-3 text-center">حالة الطلب</th>
+                      <th class="px-4 py-3 text-center">الإجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="selfEvalTableBody" class="divide-y divide-slate-100 dark:divide-slate-750 bg-white dark:bg-gray-800">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 2: Annual Reports Archive -->
+            <div id="selfEvalReportsSubView" class="hidden space-y-4">
+              <p class="text-xs text-gray-500">التقارير السنوية المدمجة لأداء المعلمات المهني والوظيفي:</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="selfEvalAnnualReportsContainer">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+
+            <!-- TAB 3: Analytics Dashboard -->
+            <div id="selfEvalAnalyticsSubView" class="hidden space-y-6">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Performance Level Distribution Chart -->
+                <div class="premium-card p-4 space-y-3">
+                  <span class="text-xs font-bold text-slate-800 dark:text-white block border-b pb-1">توزيع مستويات أداء المعلمات</span>
+                  <div class="h-64 flex justify-center items-center">
+                    <canvas id="selfEvalLevelDoughnutChart"></canvas>
+                  </div>
+                </div>
+
+                <!-- Average Scores by Department -->
+                <div class="premium-card p-4 space-y-3 lg:col-span-2">
+                  <span class="text-xs font-bold text-slate-800 dark:text-white block border-b pb-1">مقارنة متوسط أداء المعلمات حسب الأقسام والمراحل</span>
+                  <div class="h-64">
+                    <canvas id="selfEvalDeptBarChart"></canvas>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="premium-card p-4 space-y-3">
+                <span class="text-xs font-bold text-slate-800 dark:text-white block border-b pb-1">مقارنة أداء المعلمات بين الفصل الدراسي الأول والثاني</span>
+                <div class="h-64">
+                  <canvas id="selfEvalTermCompareChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== SCREEN: GENERAL DIRECTORATE INSPECTION TOURS ==================== -->
+        <div id="directorToursView" class="hidden space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-800 dark:text-white">جولات الإدارة العامة والملاحظات الرقابية</h2>
+              <p class="text-xs text-gray-500 mt-1">رصد وتوثيق الجولات الميدانية ومتابعة معالجة الملاحظات مع الأقسام المختلفة</p>
+            </div>
+            <div id="tourActionHeader" class="flex gap-2">
+              <!-- Dynamically populated button for Tour Creation (for Director only) -->
+            </div>
+          </div>
+
+          <!-- Quick Metrics Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-fade-in" id="tourMetricsContainer">
+            <!-- Populated via JS -->
+          </div>
+
+          <!-- Tabs (Tours List, Analytics Dashboard) -->
+          <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-4 shadow-sm flex flex-col gap-4">
+            <div class="flex flex-wrap gap-2 border-b pb-3" id="tourViewTabs">
+              <button onclick="window.app.toggleTourTab('queue')" id="tabTourQueue" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-500 text-white shadow-md">سجل الجولات والملاحظات</button>
+              <button onclick="window.app.toggleTourTab('analytics')" id="tabTourAnalytics" class="px-4 py-2 rounded-xl text-xs font-bold transition hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-gray-300">مؤشرات أداء الجولات</button>
+            </div>
+
+            <!-- TAB 1: Tours Table & Detail split list -->
+            <div id="tourQueueSubView" class="space-y-4">
+              <div class="flex flex-wrap gap-2 items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <input type="text" id="searchTourInput" oninput="window.app.filterToursList()" class="p-2.5 border rounded-lg text-xs bg-slate-50 dark:bg-slate-900 dark:border-slate-700 text-slate-800 dark:text-white" placeholder="البحث برقم الجولة أو الوصف...">
+                  <select id="filterTourDivision" onchange="window.app.filterToursList()" class="p-2.5 border rounded-lg text-xs bg-slate-50 dark:bg-slate-900 dark:border-slate-700 text-slate-800 dark:text-white">
+                    <option value="all">كل الأقسام</option>
+                    <option value="private">القسم الأهلي (نورة العلياني)</option>
+                    <option value="diploma">قسم الدبلوما (بسمة أبو صالح)</option>
+                  </select>
+                  <select id="filterTourType" onchange="window.app.filterToursList()" class="p-2.5 border rounded-lg text-xs bg-slate-50 dark:bg-slate-900 dark:border-slate-700 text-slate-800 dark:text-white">
+                    <option value="all">كل أنواع الجولات</option>
+                    <option value="doria">دورية</option>
+                    <option value="mofaja">مفاجئة</option>
+                    <option value="motabaa">متابعة</option>
+                    <option value="khasa">خاصة</option>
+                  </select>
+                  <select id="filterTourStatus" onchange="window.app.filterToursList()" class="p-2.5 border rounded-lg text-xs bg-slate-50 dark:bg-slate-900 dark:border-slate-700 text-slate-800 dark:text-white">
+                    <option value="all">حالة الجولة (الكل)</option>
+                    <option value="open">مفتوحة</option>
+                    <option value="in_progress">تحت المعالجة</option>
+                    <option value="closed">مغلقة</option>
+                  </select>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="window.app.exportToursToExcel()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold flex items-center gap-1.5 transition text-xs shadow-sm">
+                    <i class="fa-solid fa-file-excel"></i> تصدير إكسل Excel
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tour rounds list -->
+              <div class="overflow-x-auto border dark:border-slate-750 rounded-2xl shadow-sm">
+                <table class="w-full text-right border-collapse text-xs">
+                  <thead class="bg-slate-50 dark:bg-slate-900 text-slate-500 font-bold border-b dark:border-slate-750">
+                    <tr>
+                      <th class="px-4 py-3">رقم الجولة</th>
+                      <th class="px-4 py-3">تاريخ ووقت الجولة</th>
+                      <th class="px-4 py-3">القسم المستهدف</th>
+                      <th class="px-4 py-3">المنفذ والأعضاء</th>
+                      <th class="px-4 py-3">نوع الجولة ومكانها</th>
+                      <th class="px-4 py-3">الهدف من الجولة</th>
+                      <th class="px-4 py-3 text-center">الملاحظات (مفتوحة / إجمالي)</th>
+                      <th class="px-4 py-3 text-center">حالة الجولة</th>
+                      <th class="px-4 py-3 text-center">الإجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="toursTableBody" class="divide-y divide-slate-100 dark:divide-slate-750 bg-white dark:bg-gray-800">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TAB 2: Analytics Dashboard -->
+            <div id="tourAnalyticsSubView" class="hidden space-y-6">
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Severity distribution -->
+                <div class="premium-card p-4 space-y-3">
+                  <span class="text-xs font-bold text-slate-800 dark:text-white block border-b pb-1">الملاحظات حسب درجة الخطورة</span>
+                  <div class="h-64 flex justify-center items-center">
+                    <canvas id="tourSeverityDoughnutChart"></canvas>
+                  </div>
+                </div>
+
+                <!-- Department-wise comparison -->
+                <div class="premium-card p-4 space-y-3 lg:col-span-2">
+                  <span class="text-xs font-bold text-slate-800 dark:text-white block border-b pb-1">معدل الملاحظات لكل قسم ومستوى المعالجة</span>
+                  <div class="h-64">
+                    <canvas id="tourDeptBarChart"></canvas>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Category distribution -->
+                <div class="premium-card p-4 space-y-3">
+                  <span class="text-xs font-bold text-slate-800 dark:text-white block border-b pb-1">تكرار الملاحظات حسب التصنيف</span>
+                  <div class="h-64">
+                    <canvas id="tourCategoryBarChart"></canvas>
+                  </div>
+                </div>
+
+                <!-- Monthly tours execution trend -->
+                <div class="premium-card p-4 space-y-3">
+                  <span class="text-xs font-bold text-slate-800 dark:text-white block border-b pb-1">معدل الجولات الرقابية الشهرية</span>
+                  <div class="h-64">
+                    <canvas id="tourMonthlyLineChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- App General Footer -->
+        <footer class="py-6 mt-12 text-center border-t border-slate-100 dark:border-slate-800 text-[10px] text-gray-400 dark:text-gray-500 font-bold no-print">
+          جميع الحقوق محفوظة د.أحلام الجهني &copy; 2026
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 10: UNIVERSAL FILE PREVIEW MODAL ==================== -->
+  <div id="universalFilePreviewModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[990] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden flex flex-col shadow-2xl animate-fade-in text-xs">
+      <div class="flex items-center justify-between border-b p-4 dark:border-slate-750">
+        <div class="flex items-center gap-2">
+          <span id="previewFileIcon" class="text-lg"></span>
+          <h3 id="previewFileTitle" class="text-sm font-bold text-slate-800 dark:text-white">اسم الملف المفتوح.pdf</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="previewDownloadBtn" class="px-3 py-1.5 bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold rounded-xl flex items-center gap-1 transition hover:opacity-90">
+            <i class="fa-solid fa-download"></i> <span data-t="download">تحميل</span>
+          </button>
+          <button onclick="window.app.closeFilePreview()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-xl font-bold font-mono transition text-slate-600 dark:text-white">X</button>
+        </div>
+      </div>
+      
+      <!-- Content Area -->
+      <div id="previewContentBody" class="flex-1 overflow-y-auto p-6 bg-slate-50 dark:bg-slate-900/40 flex items-center justify-center min-h-[400px]">
+        <!-- Content will be injected dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 14: CREATE ESCALATION MODAL ==================== -->
+  <div id="createEscalationModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[900] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-lg w-full p-8 shadow-2xl animate-fade-in text-xs space-y-4 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-brand-accent"></i> إنشاء بلاغ عاجل جديد</h3>
+      
+      <form id="createEscalationForm" class="space-y-3" onsubmit="event.preventDefault(); window.app.submitNewEscalationForm();">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-500 font-semibold mb-1">عنوان البلاغ</label>
+            <input type="text" id="escTitle" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-750" required placeholder="مثال: صعوبة في أداء المعمل">
+          </div>
+          <div>
+            <label class="block text-gray-500 font-semibold mb-1">نوع البلاغ</label>
+            <select id="escType" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-750">
+              <option value="تعليمي">تعليمي / أكاديمي</option>
+              <option value="إداري">إداري / تنظيمي</option>
+              <option value="فني">فني / تجهيزات</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-gray-500 font-semibold mb-1">درجة الأهمية</label>
+            <select id="escPriority" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-750 font-bold text-brand-accent">
+              <option value="normal">عادي (Normal)</option>
+              <option value="important">مهم (Important)</option>
+              <option value="urgent">عاجل (Urgent)</option>
+              <option value="very_urgent">عاجل جداً (Very Urgent)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-500 font-semibold mb-1">المستلم (الجهة المستقبلة)</label>
+            <select id="escRecipientId" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-750 font-semibold text-slate-800 dark:text-white">
+              <!-- Filled dynamically via JS -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-500 font-semibold mb-1">المرحلة الدراسية</label>
+            <input type="text" id="escGrade" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-750" placeholder="مثال: المرحلة الابتدائية" required>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-500 font-semibold mb-1">موضوع البلاغ الرئيسي</label>
+            <input type="text" id="escSubject" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-750" placeholder="المجال أو المحور المعني بالشكوى" required>
+          </div>
+          <div>
+            <label class="block text-gray-500 font-semibold mb-1">آخر موعد للاستجابة (اختياري)</label>
+            <input type="date" id="escDeadline" class="w-full p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-750">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-gray-500 font-semibold mb-1">تفاصيل البلاغ والمشكلة</label>
+          <textarea id="escDetails" class="w-full h-20 p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-750" placeholder="اشرح تفاصيل ووقائع وتداعيات المشكلة أو البلاغ..." required></textarea>
+        </div>
+
+        <div>
+          <label class="block text-gray-500 font-semibold mb-1">الإجراء المطلوب اتخاذه</label>
+          <textarea id="escRequiredAction" class="w-full h-16 p-2.5 border rounded-lg bg-white dark:bg-gray-900 dark:border-slate-750" placeholder="ما هو الحل أو التدخل الإشرافي المطلوب؟" required></textarea>
+        </div>
+
+        <div>
+          <label class="block text-gray-500 font-semibold mb-1">المرفقات والملفات الداعمة (اختياري)</label>
+          <input type="file" id="escAttachmentsInput" class="w-full text-[10px] p-2 border rounded-lg dark:border-slate-700 bg-slate-50 dark:bg-slate-900" multiple>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="window.app.submitNewEscalationForm('draft');" class="px-4 py-2 bg-slate-100 dark:bg-slate-750 dark:text-white rounded-xl font-bold transition hover:bg-slate-200">حفظ كمسودة</button>
+          <button type="submit" class="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold transition shadow-md">إرسال البلاغ</button>
+          <button type="button" onclick="document.getElementById('createEscalationModal').classList.add('hidden')" class="px-4 py-2 border dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl font-bold transition">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 15: VIEW ESCALATION DETAIL MODAL ==================== -->
+  <div id="viewEscalationModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[900] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-2xl w-full p-8 shadow-2xl animate-fade-in text-xs space-y-5 max-h-[90vh] overflow-y-auto flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5"><i class="fa-solid fa-envelope-open text-indigo-500"></i> تفاصيل البلاغ العاجل</h3>
+        <span id="detEscBadge" class="px-2 py-0.5 rounded text-[10px] font-bold"></span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-4">
+        <!-- Metadata grid -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-2xl border dark:border-slate-750">
+          <div><span class="text-gray-400">رقم البلاغ:</span> <strong id="detEscId" class="text-slate-800 dark:text-white block font-mono"></strong></div>
+          <div><span class="text-gray-400">تاريخ الإرسال:</span> <strong id="detEscDate" class="text-slate-800 dark:text-white block font-mono"></strong></div>
+          <div><span class="text-gray-400">المرسل:</span> <strong id="detEscSender" class="text-slate-800 dark:text-white block"></strong></div>
+          <div><span class="text-gray-400">المستلم:</span> <strong id="detEscRecipient" class="text-slate-800 dark:text-white block"></strong></div>
+          <div><span class="text-gray-400">القسم:</span> <strong id="detEscDivision" class="text-slate-800 dark:text-white block"></strong></div>
+          <div><span class="text-gray-400">المرحلة:</span> <strong id="detEscGrade" class="text-slate-800 dark:text-white block"></strong></div>
+          <div><span class="text-gray-400">نوع البلاغ:</span> <strong id="detEscType" class="text-slate-800 dark:text-white block"></strong></div>
+          <div><span class="text-gray-400">درجة الأهمية:</span> <strong id="detEscPriority" class="text-slate-800 dark:text-white block"></strong></div>
+        </div>
+
+        <!-- Workflow Path Stepper -->
+        <div class="p-4 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border dark:border-slate-750 space-y-2">
+          <span class="text-xs font-bold text-gray-450 block mb-2"><i class="fa-solid fa-route text-indigo-500 mr-1"></i> مسار سير البلاغ العاجل (Workflow Pathway)</span>
+          <div class="flex items-center justify-between text-[10px] relative">
+            <div class="absolute top-1/2 left-4 right-4 h-0.5 bg-slate-200 dark:bg-slate-700 -translate-y-1/2 -z-10" id="escStepLine"></div>
+            
+            <div class="flex flex-col items-center gap-1 bg-slate-50 dark:bg-slate-900/60 px-2 z-10">
+              <div id="escStepCircle1" class="w-7 h-7 rounded-full flex items-center justify-center font-bold bg-indigo-500 text-white shadow-sm"><i class="fa-solid fa-paper-plane text-[10px]"></i></div>
+              <span class="font-extrabold text-slate-800 dark:text-white">المشرفة التربوية</span>
+              <span id="escStepStatus1" class="text-[8px] text-emerald-600 font-bold">تم الإرسال</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1 bg-slate-50 dark:bg-slate-900/60 px-2 z-10">
+              <div id="escStepCircle2" class="w-7 h-7 rounded-full flex items-center justify-center font-bold bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400"><i class="fa-solid fa-user-tie text-[10px]"></i></div>
+              <span class="font-extrabold text-slate-800 dark:text-white">مديرة المرحلة (القسم)</span>
+              <span id="escStepStatus2" class="text-[8px] text-gray-400 font-bold">بانتظار الاطلاع</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1 bg-slate-50 dark:bg-slate-900/60 px-2 z-10">
+              <div id="escStepCircle3" class="w-7 h-7 rounded-full flex items-center justify-center font-bold bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400"><i class="fa-solid fa-user-shield text-[10px]"></i></div>
+              <span class="font-extrabold text-slate-800 dark:text-white">مديرة الشؤون التعليمية</span>
+              <span id="escStepStatus3" class="text-[8px] text-gray-400 font-bold">رقابة واطلاع</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <span class="text-gray-400 font-bold block mb-1">العنوان:</span>
+          <h4 id="detEscTitle" class="text-xs font-black text-slate-850 dark:text-white bg-slate-50 dark:bg-slate-900/40 p-2.5 rounded-xl border dark:border-slate-700"></h4>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <span class="text-gray-400 font-bold block mb-1">تفاصيل المشكلة:</span>
+            <div id="detEscDetails" class="p-3 bg-slate-50 dark:bg-slate-900/20 border dark:border-slate-700 rounded-xl min-h-16 leading-relaxed whitespace-pre-line text-slate-800 dark:text-white"></div>
+          </div>
+          <div>
+            <span class="text-gray-400 font-bold block mb-1">الإجراء والحل المقترح:</span>
+            <div id="detEscAction" class="p-3 bg-slate-50 dark:bg-slate-900/20 border dark:border-slate-700 rounded-xl min-h-16 leading-relaxed whitespace-pre-line text-slate-800 dark:text-white"></div>
+          </div>
+        </div>
+
+        <!-- Administrative Directive controls -->
+        <div id="adminDirectivesPanel" class="p-4 bg-brand-50/50 dark:bg-brand-950/20 border border-brand-200 dark:border-brand-900 rounded-2xl space-y-3 hidden">
+          <span class="text-xs font-extrabold text-brand-700 dark:text-brand-350 block border-b pb-1"><i class="fa-solid fa-user-shield mr-1"></i> الإجراءات الإشرافية والرقابية للمديرة</span>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="window.app.changeEscalationStatus('in_progress')" class="px-3 py-1.5 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl font-bold transition">قيد المتابعة</button>
+            <button onclick="window.app.changeEscalationStatus('received')" class="px-3 py-1.5 bg-yellow-600 hover:bg-yellow-750 text-white rounded-xl font-bold transition">تأكيد الاستلام</button>
+            <button onclick="window.app.changeEscalationStatus('closed')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold transition">إغلاق البلاغ نهائياً</button>
+            <button onclick="window.app.changeEscalationStatus('archived')" class="px-3 py-1.5 bg-slate-650 hover:bg-slate-700 text-white rounded-xl font-bold transition">أرشفة البلاغ</button>
+            <button onclick="window.app.requestEscalationCompletion()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition">طلب استكمال بيانات</button>
+          </div>
+        </div>
+
+        <!-- Comments & Timelines -->
+        <div class="space-y-3 pt-3 border-t">
+          <span class="text-xs font-bold text-slate-800 dark:text-white block"><i class="fa-solid fa-comments text-indigo-500 mr-1"></i> التعليقات والتوجيهات الإشرافية</span>
+          
+          <div class="space-y-2 max-h-40 overflow-y-auto p-2 border dark:border-slate-750 rounded-2xl bg-slate-50/50 dark:bg-slate-900/20" id="detEscCommentsTimeline">
+            <!-- Rendered comments -->
+          </div>
+
+          <!-- Add reply comment form -->
+          <div class="space-y-2 pt-2">
+            <textarea id="replyEscText" class="w-full h-16 p-2 rounded-lg border dark:border-slate-750 bg-white dark:bg-gray-900 text-slate-800 dark:text-white" placeholder="اكتب ردك أو تعليقك الإشرافي هنا..."></textarea>
+            <div class="flex items-center justify-between">
+              <input type="file" id="replyEscAttachment" class="text-[10px] w-1/2">
+              <button onclick="window.app.submitEscalationCommentReply()" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl transition shadow">إضافة تعليق / رد</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end border-t pt-3">
+        <button onclick="document.getElementById('viewEscalationModal').classList.add('hidden'); window.app.renderEscalationsView();" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-white rounded-xl font-bold transition">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CREATE TOUR MODAL ==================== -->
+  <div id="createTourModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[900] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-2xl w-full p-6 shadow-2xl animate-fade-in text-xs space-y-4 max-h-[90vh] overflow-y-auto">
+      <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5 border-b pb-2"><i class="fa-solid fa-binoculars text-brand-500"></i> توثيق جولة رقابية جديدة</h3>
+      
+      <form id="createTourForm" class="space-y-4" onsubmit="event.preventDefault(); window.app.submitNewTourForm();">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-500 dark:text-gray-400 font-bold mb-1">القسم المستهدف *</label>
+            <select id="tourDivision" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 text-slate-800 dark:text-white" required>
+              <option value="private">القسم الأهلي (أ. نورة العلياني)</option>
+              <option value="diploma">قسم الدبلوما (أ. بسمة أبو صالح)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-500 dark:text-gray-400 font-bold mb-1">نوع الجولة *</label>
+            <select id="tourType" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 text-slate-800 dark:text-white" required>
+              <option value="doria">دورية</option>
+              <option value="mofaja">مفاجئة</option>
+              <option value="motabaa">متابعة</option>
+              <option value="khasa">خاصة</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-500 dark:text-gray-400 font-bold mb-1">تاريخ الجولة *</label>
+            <input type="date" id="tourDate" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 text-slate-800 dark:text-white" required>
+          </div>
+          <div>
+            <label class="block text-gray-500 dark:text-gray-400 font-bold mb-1">وقت الجولة *</label>
+            <input type="time" id="tourTime" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 text-slate-800 dark:text-white" required>
+          </div>
+          <div>
+            <label class="block text-gray-500 dark:text-gray-400 font-bold mb-1">منفذ الجولة (الإدارة العامة) *</label>
+            <input type="text" id="tourConductor" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 text-slate-800 dark:text-white" required>
+          </div>
+          <div>
+            <label class="block text-gray-500 dark:text-gray-400 font-bold mb-1">الأعضاء المشاركون</label>
+            <input type="text" id="tourMembers" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 text-slate-800 dark:text-white" placeholder="مثال: أ. ليلى السديري، أ. سارة">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-gray-500 dark:text-gray-400 font-bold mb-1">مكان الجولة *</label>
+            <input type="text" id="tourLocation" class="w-full p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 text-slate-800 dark:text-white" placeholder="مثال: مبنى العلوم، الفناء الخارجي" required>
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-gray-500 dark:text-gray-400 font-bold mb-1">الهدف من الجولة *</label>
+            <textarea id="tourTarget" class="w-full h-16 p-2.5 border rounded-lg bg-gray-50 dark:bg-gray-900 dark:border-slate-700 text-slate-800 dark:text-white" placeholder="اكتب الهدف الرئيسي من هذه الجولة..." required></textarea>
+          </div>
+        </div>
+
+        <!-- Section: Dynamic Observations Builder -->
+        <div class="border-t border-slate-200 dark:border-slate-700 pt-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-extrabold text-slate-800 dark:text-white"><i class="fa-solid fa-list-check text-brand-500"></i> رصد الملاحظات (أدخل ملاحظة واحدة على الأقل)</h4>
+            <button type="button" onclick="window.app.addObservationRowToBuilder()" class="px-2.5 py-1 bg-brand-500 hover:bg-brand-600 text-white rounded-lg font-bold transition flex items-center gap-1">
+              <i class="fa-solid fa-plus text-[10px]"></i> إضافة ملاحظة جديدة
+            </button>
+          </div>
+          
+          <div id="tourObservationsBuilderContainer" class="space-y-4 max-h-[300px] overflow-y-auto p-1 bg-slate-50 dark:bg-slate-900/30 border rounded-2xl">
+            <!-- Row containers injected here dynamically -->
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 border-t pt-3">
+          <button type="button" onclick="document.getElementById('createTourModal').classList.add('hidden')" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-750 text-slate-700 dark:text-white rounded-xl font-bold transition">إلغاء</button>
+          <button type="submit" class="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold transition shadow-md">اعتماد وحفظ الجولة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW TOUR DETAILS MODAL ==================== -->
+  <div id="viewTourDetailsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[900] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-4xl w-full p-6 shadow-2xl animate-fade-in text-xs space-y-4 max-h-[90vh] overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5"><i class="fa-solid fa-binoculars text-indigo-500"></i> تفاصيل الجولة الرقابية ومتابعة المعالجة</h3>
+        <span id="detTourStatusBadge"></span>
+      </div>
+
+      <!-- Scrollable content -->
+      <div class="flex-1 overflow-y-auto space-y-4 pr-1">
+        <!-- Tour Info Table -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-slate-50 dark:bg-slate-900/40 border dark:border-slate-750 rounded-2xl">
+          <div>
+            <span class="text-gray-400 font-bold block mb-0.5">رقم الجولة</span>
+            <strong id="detTourId" class="text-slate-800 dark:text-white font-mono"></strong>
+          </div>
+          <div>
+            <span class="text-gray-400 font-bold block mb-0.5">التاريخ والوقت</span>
+            <strong id="detTourDateTime" class="text-slate-800 dark:text-white"></strong>
+          </div>
+          <div>
+            <span class="text-gray-400 font-bold block mb-0.5">منفذ الجولة</span>
+            <strong id="detTourConductor" class="text-slate-800 dark:text-white"></strong>
+          </div>
+          <div>
+            <span class="text-gray-400 font-bold block mb-0.5">الأعضاء المشاركون</span>
+            <strong id="detTourMembers" class="text-slate-800 dark:text-white"></strong>
+          </div>
+          <div>
+            <span class="text-gray-400 font-bold block mb-0.5">القسم المستهدف</span>
+            <strong id="detTourDivision" class="text-indigo-650 dark:text-indigo-400 font-bold"></strong>
+          </div>
+          <div>
+            <span class="text-gray-400 font-bold block mb-0.5">نوع الجولة ومكانها</span>
+            <strong id="detTourTypeLoc" class="text-slate-800 dark:text-white"></strong>
+          </div>
+          <div class="md:col-span-2">
+            <span class="text-gray-400 font-bold block mb-0.5">الهدف من الجولة</span>
+            <strong id="detTourTarget" class="text-slate-800 dark:text-white"></strong>
+          </div>
+        </div>
+
+        <!-- Section: Observations Checklist -->
+        <div class="space-y-2">
+          <h4 class="font-extrabold text-slate-800 dark:text-white border-b pb-1 flex items-center justify-between">
+            <span><i class="fa-solid fa-list text-brand-500 mr-1"></i> قائمة الملاحظات المسجلة وحالة تنفيذها</span>
+            <button onclick="window.app.printTourPdfReport()" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold text-[10px] flex items-center gap-1 transition">
+              <i class="fa-solid fa-file-pdf"></i> طباعة تقرير الجولة PDF
+            </button>
+          </h4>
+          
+          <div class="overflow-x-auto border dark:border-slate-750 rounded-2xl shadow-sm">
+            <table class="w-full text-right text-[11px]">
+              <thead class="bg-slate-100 dark:bg-slate-900 text-slate-500 font-bold border-b dark:border-slate-750">
+                <tr>
+                  <th class="px-3 py-2">مسمى الملاحظة والتصنيف</th>
+                  <th class="px-3 py-2 text-center">درجة الخطورة</th>
+                  <th class="px-3 py-2">التوصية والإجراء المطلوب</th>
+                  <th class="px-3 py-2">المسؤول المتوقع وتاريخ الإنجاز</th>
+                  <th class="px-3 py-2 text-center">الإنجاز %</th>
+                  <th class="px-3 py-2 text-center">حالة الملاحظة</th>
+                  <th class="px-3 py-2 text-center">مساحة المعالجة</th>
+                </tr>
+              </thead>
+              <tbody id="detTourObsTableBody" class="divide-y divide-slate-100 dark:divide-slate-750 bg-white dark:bg-gray-800">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end border-t pt-3">
+        <button onclick="document.getElementById('viewTourDetailsModal').classList.add('hidden')" class="px-5 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-white rounded-xl font-bold transition">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== OBSERVATION WORKSPACE MODAL ==================== -->
+  <div id="observationWorkspaceModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[950] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl animate-fade-in text-xs space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white"><i class="fa-solid fa-screwdriver-wrench text-brand-500"></i> معالجة الملاحظة الرقابية</h3>
+        <button onclick="document.getElementById('observationWorkspaceModal').classList.add('hidden')" class="font-mono text-gray-400 hover:text-white font-bold">X</button>
+      </div>
+
+      <!-- Obs Details summary card -->
+      <div class="p-3 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900 rounded-xl space-y-1">
+        <strong id="workObsTitle" class="text-slate-800 dark:text-white text-xs block"></strong>
+        <p id="workObsDesc" class="text-gray-500 leading-relaxed"></p>
+        <div class="flex flex-wrap gap-2 text-[10px] pt-1">
+          <span class="font-bold text-gray-400">التصنيف: <strong id="workObsCategory" class="text-slate-700 dark:text-slate-300"></strong></span>
+          <span class="font-bold text-gray-400">الخطورة: <strong id="workObsSeverity" class="text-slate-700 dark:text-slate-300"></strong></span>
+          <span class="font-bold text-gray-400">التوصية: <strong id="workObsRecommendation" class="text-slate-700 dark:text-slate-300"></strong></span>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Form for Stage Principal to update details -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-gray-500 font-bold mb-1">المسؤول عن التنفيذ</label>
+            <input type="text" id="workObsResponsible" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 text-slate-800 dark:text-white dark:border-slate-750">
+          </div>
+          <div>
+            <label class="block text-gray-500 font-bold mb-1">تاريخ الإنجاز المتوقع</label>
+            <input type="date" id="workObsExpectedDate" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 text-slate-800 dark:text-white dark:border-slate-750">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-gray-500 font-bold mb-1">الإجراء المطلوب / المتخذ</label>
+            <input type="text" id="workObsRequiredAction" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 text-slate-800 dark:text-white dark:border-slate-750">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-gray-500 font-bold mb-1">الأدلة المرفوعة وشاهد التنفيذ (اسم ملف أو رابط)</label>
+            <input type="text" id="workObsEvidenceFile" class="w-full p-2 border rounded-lg bg-gray-50 dark:bg-gray-900 text-slate-800 dark:text-white dark:border-slate-750" placeholder="مثال: evidence_doc.pdf">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-gray-500 font-bold mb-1 flex items-center justify-between">
+              <span>نسبة الإنجاز فعلياً</span>
+              <strong id="workObsProgressText" class="text-brand-500 font-mono text-xs">0%</strong>
+            </label>
+            <input type="range" id="workObsProgressRange" min="0" max="100" step="5" class="w-full cursor-pointer accent-brand-500" oninput="document.getElementById('workObsProgressText').innerText = this.value + '%'">
+          </div>
+        </div>
+
+        <!-- Comments trail -->
+        <div class="border-t pt-3 space-y-2">
+          <span class="font-bold text-slate-800 dark:text-white block"><i class="fa-solid fa-comments text-indigo-500 mr-1"></i> تعليقات المعالجة</span>
+          <div id="workObsCommentsTimeline" class="space-y-2 max-h-[120px] overflow-y-auto p-2 bg-slate-50 dark:bg-slate-900/30 border dark:border-slate-750 rounded-xl">
+            <!-- Comments injected -->
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="workObsCommentText" class="flex-1 p-2 border rounded-lg bg-white dark:bg-gray-900 text-slate-800 dark:text-white dark:border-slate-750" placeholder="اكتب تعليقك هنا...">
+            <button onclick="window.app.addObsComment()" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-lg font-bold transition shrink-0 shadow">إرسال</button>
+          </div>
+        </div>
+
+        <!-- Principal workflow triggers -->
+        <div id="principalObsWorkflowPanel" class="p-3 bg-brand-50/40 dark:bg-brand-950/20 border border-brand-100 dark:border-brand-900 rounded-xl flex gap-2 hidden">
+          <button onclick="window.app.submitObsProgressUpdate(false)" class="flex-1 py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-lg font-bold transition shadow-sm">حفظ التغييرات ومتابعة</button>
+          <button onclick="window.app.submitObsProgressUpdate(true)" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold transition shadow-sm">طلب اعتماد الإغلاق</button>
+        </div>
+
+        <!-- Director Audit triggers -->
+        <div id="directorObsWorkflowPanel" class="p-3 bg-yellow-50/40 dark:bg-yellow-950/20 border border-yellow-100 dark:border-yellow-900 rounded-xl flex gap-2 hidden">
+          <button onclick="window.app.approveObsClosure()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-bold transition shadow-sm">اعتماد وإغلاق الملاحظة</button>
+          <button onclick="window.app.rejectObsClosure()" class="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-bold transition shadow-sm">إعادة للمعالجة وتعديل</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MOBILE NAVIGATION BAR ==================== -->
+  <div class="mobile-bottom-nav flex items-center justify-around no-print md:hidden">
+    <button onclick="switchView('home')" class="flex flex-col items-center gap-1 text-gray-400 hover:text-brand-500 focus:text-brand-500 transition">
+      <i class="fa-solid fa-house text-sm"></i>
+      <span class="text-[9px]">الرئيسية</span>
+    </button>
+    <button onclick="switchView('observations')" class="flex flex-col items-center gap-1 text-gray-400 hover:text-brand-500 focus:text-brand-500 transition">
+      <i class="fa-solid fa-file-signature text-sm"></i>
+      <span class="text-[9px]">الزيارات</span>
+    </button>
+    <button onclick="switchView('analytics')" class="flex flex-col items-center gap-1 text-gray-400 hover:text-brand-500 focus:text-brand-500 transition">
+      <i class="fa-solid fa-chart-line text-sm"></i>
+      <span class="text-[9px]">المؤشرات</span>
+    </button>
+    <button onclick="switchView('admin')" class="flex flex-col items-center gap-1 text-gray-400 hover:text-brand-500 focus:text-brand-500 transition">
+      <i class="fa-solid fa-user-shield text-sm"></i>
+      <span class="text-[9px]">الإعدادات</span>
+    </button>
+  </div>
+
+  <!-- ==================== SCREEN: SELF-EVALUATION FORM MODAL (TEACHER) ==================== -->
+  <div id="selfEvaluationFormModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[900] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-3xl w-full p-8 shadow-2xl animate-fade-in text-xs space-y-4 max-h-[90vh] overflow-y-auto flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3 dark:border-slate-700">
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5"><i class="fa-solid fa-file-invoice text-brand-accent"></i> نموذج التقييم الذاتي للمعلمة</h3>
+        <span id="selfEvalModalTermBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300"></span>
+      </div>
+
+      <form id="selfEvaluationForm" class="space-y-4 flex-1" onsubmit="event.preventDefault(); window.app.submitSelfEvaluationForm();">
+        <input type="hidden" id="selfEvalFormId">
+        <input type="hidden" id="selfEvalFormTerm">
+        
+        <div class="space-y-2" id="selfEvalCriteriaAccordion">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+        <div class="p-3 bg-slate-50 dark:bg-slate-900/40 rounded-xl flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-800 dark:text-white">المجموع الإجمالي للدرجات:</span>
+          <span id="selfEvalFormTotalScore" class="font-black text-brand-600 dark:text-brand-400 text-sm">0 / 55 (0%)</span>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t dark:border-slate-700">
+          <button type="button" onclick="window.app.saveSelfEvaluationDraft();" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 dark:text-white rounded-xl font-bold transition">حفظ كمسودة</button>
+          <button type="submit" class="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold transition shadow-md">إرسال التقييم الذاتي</button>
+          <button type="button" onclick="document.getElementById('selfEvaluationFormModal').classList.add('hidden')" class="px-4 py-2 border dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl font-bold transition">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN: SUPERVISOR REVIEW MODAL ==================== -->
+  <div id="supervisorReviewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[900] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-4xl w-full p-8 shadow-2xl animate-fade-in text-xs space-y-4 max-h-[90vh] overflow-y-auto flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3 dark:border-slate-700">
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5"><i class="fa-solid fa-user-tie text-brand-500"></i> مراجعة وتوصيات المشرفة التربوية</h3>
+        <span id="supReviewTermBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300"></span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-2xl border dark:border-slate-750 font-semibold">
+        <div><span class="text-gray-400">المعلمة:</span> <strong id="supTeacherName" class="text-slate-800 dark:text-white block"></strong></div>
+        <div><span class="text-gray-400">القسم:</span> <strong id="supTeacherDivision" class="text-slate-800 dark:text-white block"></strong></div>
+      </div>
+
+      <div class="flex-1 space-y-3 overflow-y-auto max-h-[40vh]" id="supReviewCriteriaContainer">
+        <!-- Read-only teacher criteria values populated via JS -->
+      </div>
+
+      <div class="border-t pt-3 dark:border-slate-700">
+        <label class="block text-gray-500 font-bold mb-1">ملاحظات وتوصيات المشرفة التربوية (إلزامي في حال طلب التعديل):</label>
+        <textarea id="supReviewNotes" class="w-full h-20 p-2.5 border rounded-xl bg-white dark:bg-gray-900 text-slate-800 dark:text-white dark:border-slate-700 font-semibold text-xs" placeholder="اكتب ملاحظاتك وتوجيهاتك للمعلمة أو للجنة التقييم هنا..."></textarea>
+      </div>
+
+      <div class="flex items-center justify-between border-t pt-3 dark:border-slate-700">
+        <div class="flex gap-2">
+          <button onclick="window.app.submitSupervisorReview(true);" class="px-5 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-bold transition shadow-md">اعتماد وإحالة للجنة التقييم</button>
+          <button onclick="window.app.submitSupervisorReview(false);" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition">إعادة للمعلمة للتعديل</button>
+        </div>
+        <button onclick="document.getElementById('supervisorReviewModal').classList.add('hidden')" class="px-4 py-2 border dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl font-bold transition">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN: COMMITTEE REVIEW MODAL ==================== -->
+  <div id="committeeReviewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[900] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-4xl w-full p-8 shadow-2xl animate-fade-in text-xs space-y-4 max-h-[90vh] overflow-y-auto flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3 dark:border-slate-700">
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5"><i class="fa-solid fa-users-viewfinder text-indigo-500"></i> مراجعة وتدقيق لجنة التقييم</h3>
+        <span id="committeeReviewTermBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300"></span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-2xl border dark:border-slate-750 font-semibold">
+        <div><span class="text-gray-400">المعلمة:</span> <strong id="commTeacherName" class="text-slate-800 dark:text-white block"></strong></div>
+        <div><span class="text-gray-400">القسم:</span> <strong id="commTeacherDivision" class="text-slate-800 dark:text-white block"></strong></div>
+        <div><span class="text-gray-400">متوسط الزيارات الصفية:</span> <strong id="commVisitsAvg" class="text-slate-800 dark:text-white block font-mono text-indigo-65">0.0 / 5</strong></div>
+      </div>
+
+      <div class="flex-1 space-y-3" id="committeeReviewCriteriaContainer">
+        <!-- Populated via JS -->
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t pt-3 dark:border-slate-700">
+        <div>
+          <label class="block text-gray-500 font-semibold mb-1">ملاحظات وتوصيات المشرفة التربوية</label>
+          <textarea id="commSupervisorNotes" class="w-full h-16 p-2 border rounded-lg bg-slate-50 dark:bg-slate-900/20 text-slate-800 dark:text-white dark:border-slate-700" placeholder="لم تدون المشرفة ملاحظات بعد..."></textarea>
+        </div>
+        <div>
+          <label class="block text-gray-500 font-semibold mb-1">مرئيات وتوصيات لجنة التقييم</label>
+          <textarea id="commCommitteeNotes" class="w-full h-16 p-2 border rounded-lg bg-white dark:bg-gray-900 text-slate-800 dark:text-white dark:border-slate-750" placeholder="اكتب مرئيات اللجنة وتوصياتها هنا..."></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between border-t pt-3 dark:border-slate-700">
+        <div class="flex gap-2">
+          <button onclick="window.app.submitCommitteeApproval('committee_approved');" class="px-5 py-2 bg-indigo-650 hover:bg-indigo-700 text-white rounded-xl font-bold transition shadow-md">اعتماد نتائج اللجنة</button>
+          <button onclick="window.app.returnEvaluationToTeacher();" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold transition">إعادة للمعلمة للتعديل</button>
+        </div>
+        <button onclick="document.getElementById('committeeReviewModal').classList.add('hidden')" class="px-4 py-2 border dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl font-bold transition">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN: ANNUAL APPRAISAL FINAL REPORT MODAL ==================== -->
+  <div id="annualReportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[900] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-gray-800 border border-slate-200 dark:border-slate-700 rounded-3xl max-w-4xl w-full p-8 shadow-2xl animate-fade-in text-xs space-y-5 max-h-[90vh] overflow-y-auto flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3 dark:border-slate-700 no-print">
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-1.5"><i class="fa-solid fa-file-pdf text-rose-500"></i> تقرير الأداء الوظيفي السنوي المدمج</h3>
+        <div class="flex gap-2">
+          <button onclick="window.print()" class="px-4 py-1.5 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl transition shadow flex items-center gap-1.5"><i class="fa-solid fa-print"></i> طباعة التقرير (PDF)</button>
+          <button onclick="document.getElementById('annualReportModal').classList.add('hidden')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:text-white rounded-xl font-bold transition font-mono">X</button>
+        </div>
+      </div>
+
+      <!-- Printable Report Body -->
+      <div id="annualReportPrintableArea" class="flex-1 space-y-6 p-6 border dark:border-slate-700 bg-white dark:bg-gray-900 rounded-2xl relative">
+        <div class="text-center border-b pb-4 space-y-1">
+          <h2 class="text-base font-extrabold text-slate-800 dark:text-white">بوابة العمليات التشغيلية للشؤون التعليمية</h2>
+          <h3 class="text-xs font-bold text-slate-600 dark:text-gray-300">تقرير الأداء السنوي والتقييم الوظيفي المدمج للمعلمة</h3>
+          <p class="text-[10px] text-gray-400 font-mono" id="repAcademicYear">العام الدراسي: 2025/2026</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 bg-slate-50 dark:bg-slate-900/50 p-4 rounded-xl border dark:border-slate-750 font-semibold">
+          <div><span class="text-gray-400">اسم المعلمة:</span> <strong id="repTeacherName" class="text-slate-800 dark:text-white block"></strong></div>
+          <div><span class="text-gray-400">القسم:</span> <strong id="repTeacherDivision" class="text-slate-800 dark:text-white block"></strong></div>
+          <div><span class="text-gray-400">المادة الدراسية:</span> <strong id="repTeacherSubject" class="text-slate-800 dark:text-white block"></strong></div>
+          <div><span class="text-gray-400">متوسط الزيارات الصفية:</span> <strong id="repVisitsAvg" class="text-slate-800 dark:text-white block font-mono">0.0 / 5</strong></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-4 border dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/20 text-center space-y-1 font-semibold">
+            <span class="text-gray-400 block text-[10px]">تقييم الفصل الدراسي الأول</span>
+            <strong id="repTerm1Score" class="text-xs font-black text-slate-800 dark:text-white block font-mono">0 / 55 (0%)</strong>
+          </div>
+          <div class="p-4 border dark:border-slate-700 rounded-xl bg-slate-50/50 dark:bg-slate-900/20 text-center space-y-1 font-semibold">
+            <span class="text-gray-400 block text-[10px]">تقييم الفصل الدراسي الثاني</span>
+            <strong id="repTerm2Score" class="text-xs font-black text-slate-800 dark:text-white block font-mono">0 / 55 (0%)</strong>
+          </div>
+          <div class="p-4 border border-brand-200 dark:border-brand-900 rounded-xl bg-brand-50/25 dark:bg-brand-950/10 text-center space-y-1 font-semibold">
+            <span class="text-brand-650 dark:text-brand-350 block text-[10px]">التقييم السنوي العام</span>
+            <strong id="repAnnualScore" class="text-sm font-black text-brand-600 dark:text-brand-400 block font-mono">0%</strong>
+            <span id="repPerformanceLevel" class="px-2 py-0.5 rounded text-[8px] font-bold block w-fit mx-auto mt-1"></span>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <span class="text-xs font-bold text-slate-800 dark:text-white block border-b pb-1">نقاط القوة المتميزة</span>
+            <p id="repStrengths" class="p-3 bg-slate-50 dark:bg-slate-900/20 border dark:border-slate-750 rounded-xl text-slate-700 dark:text-gray-200 leading-relaxed min-h-10"></p>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-slate-800 dark:text-white block border-b pb-1">فرص التحسين وجوانب التطوير</span>
+            <p id="repImprovements" class="p-3 bg-slate-50 dark:bg-slate-900/20 border dark:border-slate-750 rounded-xl text-slate-700 dark:text-gray-200 leading-relaxed min-h-10"></p>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-slate-800 dark:text-white block border-b pb-1">الخطة التطويرية والتوصيات المقترحة</span>
+            <p id="repRecommendations" class="p-3 bg-slate-50 dark:bg-slate-900/20 border dark:border-slate-750 rounded-xl text-slate-700 dark:text-gray-200 leading-relaxed min-h-10"></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 pt-12 border-t border-dashed dark:border-slate-700 text-center font-semibold">
+          <div class="space-y-6">
+            <span class="text-gray-400 block">توقيع المعلمة</span>
+            <div class="h-8 border-b dark:border-slate-750 flex items-center justify-center font-serif text-[10px] text-gray-500 italic" id="sigTeacher"></div>
+          </div>
+          <div class="space-y-6">
+            <span class="text-gray-400 block">توقيع المشرفة</span>
+            <div class="h-8 border-b dark:border-slate-750 flex items-center justify-center font-serif text-[10px] text-gray-500 italic" id="sigSupervisor"></div>
+          </div>
+          <div class="space-y-6">
+            <span class="text-gray-400 block">توقيع رئيس اللجنة</span>
+            <div class="h-8 border-b dark:border-slate-750 flex items-center justify-center font-serif text-[10px] text-gray-500 italic" id="sigCommittee"></div>
+          </div>
+          <div class="space-y-6">
+            <span class="text-gray-400 block">توقيع مديرة المرحلة</span>
+            <div class="h-8 border-b dark:border-slate-750 flex items-center justify-center font-serif text-[10px] text-gray-500 italic" id="sigPrincipal"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPTS FOOTER ==================== -->
+  <script src="./js/translations.js?v=2.0"></script>
+  <script src="./js/db.js?v=2.0"></script>
+  <script src="./js/analytics.js?v=2.0"></script>
+  <script src="./js/reports.js?v=2.0"></script>
+  <script src="./js/admin.js?v=2.0"></script>
+  <script src="./js/plans.js?v=2.0"></script>
+  <script src="./js/policies.js?v=2.0"></script>
+  <script src="./js/app.js?v=2.0"></script>
+
+</body>
+</html>
