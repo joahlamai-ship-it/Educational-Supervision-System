@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<base target="_top">
+<style>
+  :root {
+    --navy: #1f4e78;
+    --navy-soft: #d9eaf7;
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --text: #1b2733;
+    --muted: #6b7a8c;
+    --border: #e2e8f0;
+    --green: #38761d;
+    --green-soft: #d9ead3;
+    --red: #cc0000;
+    --red-soft: #f4cccc;
+    --orange-soft: #fce5cd;
+    --purple-soft: #d9d2e9;
+    --blue-soft: #cfe2f3;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --navy: #4a90c9;
+      --navy-soft: #1e3a52;
+      --bg: #0f1720;
+      --card: #18222e;
+      --text: #e8eef5;
+      --muted: #9aabbd;
+      --border: #24313f;
+      --green: #7bbf5a;
+      --green-soft: #24401c;
+      --red: #ef5350;
+      --red-soft: #45201f;
+      --orange-soft: #4a3520;
+      --purple-soft: #33294a;
+      --blue-soft: #1c3548;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0 0 48px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Tajawal", "Segoe UI", Tahoma, "Arial", sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 20px 24px;
+  }
+
+  header h1 { margin: 0; font-size: 21px; font-weight: 700; }
+  header p { margin: 4px 0 0; font-size: 13px; opacity: .85; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 20px 0;
+  }
+
+  .tab {
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  .tab:hover { border-color: var(--navy); }
+  .tab[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+
+  .spacer { flex: 1; }
+
+  .btn {
+    border: 0;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn:disabled { opacity: .55; cursor: default; }
+
+  .stamp { font-size: 12px; color: var(--muted); }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+
+  .card .label { font-size: 13px; color: var(--muted); }
+  .card .value { font-size: 27px; font-weight: 700; margin-top: 2px; }
+  .card.good .value { color: var(--green); }
+  .card.bad .value { color: var(--red); }
+
+  section { margin-top: 26px; }
+
+  h2 {
+    font-size: 16px;
+    margin: 0 0 10px;
+    padding-inline-start: 10px;
+    border-inline-start: 4px solid var(--navy);
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: auto;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+  th, td {
+    padding: 9px 12px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  th { background: var(--navy-soft); font-weight: 700; position: sticky; top: 0; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: var(--navy-soft); }
+
+  .bar {
+    display: inline-block;
+    vertical-align: middle;
+    width: 110px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+    margin-inline-start: 8px;
+  }
+
+  .bar span { display: block; height: 100%; background: var(--navy); border-radius: 999px; }
+
+  .chip {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-size: 13px;
+  }
+
+  .chip.done { background: var(--green-soft); }
+  .chip.missed { background: var(--red-soft); }
+  .chip.nodisc { background: var(--purple-soft); }
+  .chip.late { background: var(--orange-soft); }
+  .chip.planned { background: var(--blue-soft); }
+  .chip.conflict { background: var(--red); color: #fff; }
+
+  .status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+
+  .status-grid .card { display: flex; align-items: center; justify-content: space-between; }
+  .status-grid .count { font-size: 21px; font-weight: 700; }
+
+  .note {
+    background: var(--card);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    padding: 22px;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .error { border-color: var(--red); color: var(--red); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>لوحة متابعة الزيارات الصفية</h1>
+    <p>مدارس الأهلي — البيانات مقروءة مباشرة من جدول خطة الزيارات</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="toolbar">
+    <div id="tabs" role="tablist"></div>
+    <div class="spacer"></div>
+    <span class="stamp" id="stamp"></span>
+    <button class="btn" id="refresh" type="button">تحديث المؤشرات</button>
+  </div>
+
+  <div id="message" class="note">جارٍ تحميل البيانات…</div>
+
+  <div id="content" hidden>
+
+    <div class="cards" id="cards"></div>
+
+    <section>
+      <h2>حالات الزيارات</h2>
+      <div class="status-grid" id="statuses"></div>
+    </section>
+
+    <section>
+      <h2>المؤشرات الأسبوعية</h2>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>الأسبوع</th>
+              <th>المخطط</th>
+              <th>المنفذ</th>
+              <th>المغلق</th>
+              <th>نسبة الإغلاق</th>
+              <th>التعارضات</th>
+            </tr>
+          </thead>
+          <tbody id="weekly"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>إنجاز الزائرات مقابل الحد الأدنى الفصلي</h2>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>الزائرة</th>
+              <th>جهة الزيارة</th>
+              <th>المخطط</th>
+              <th>المنفذ</th>
+              <th>المغلق</th>
+              <th>الحد الأدنى</th>
+              <th>نسبة الإنجاز</th>
+            </tr>
+          </thead>
+          <tbody id="visitors"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>أحدث الزيارات</h2>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr>
+              <th>الأسبوع</th>
+              <th>التاريخ</th>
+              <th>اليوم</th>
+              <th>القسم</th>
+              <th>الزائرة</th>
+              <th>المادة</th>
+              <th>الفصل</th>
+              <th>الحالة</th>
+              <th>الإغلاق</th>
+              <th>تعارض</th>
+            </tr>
+          </thead>
+          <tbody id="recent"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+  var currentDepartment = "الكل";
+  var loading = false;
+
+  var STATUS_CLASS = {
+    "تمت": "done",
+    "لم تنفذ": "missed",
+    "تمت ولم تتم المداولة": "nodisc",
+    "مؤجلة": "late",
+    "مخطط لها": "planned"
+  };
+
+  function el(tag, text, className) {
+    var node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function percent(value) {
+    return Math.round((value || 0) * 100) + "%";
+  }
+
+  function showMessage(text, isError) {
+    var box = document.getElementById("message");
+    box.textContent = text;
+    box.className = isError ? "note error" : "note";
+    box.hidden = false;
+    document.getElementById("content").hidden = true;
+  }
+
+  function setLoading(state) {
+    loading = state;
+    document.getElementById("refresh").disabled = state;
+  }
+
+  function load(department, refresh) {
+    if (loading) return;
+    setLoading(true);
+    currentDepartment = department;
+
+    if (document.getElementById("content").hidden) {
+      showMessage(refresh ? "جارٍ تحديث المؤشرات…" : "جارٍ تحميل البيانات…", false);
+    }
+
+    var runner = google.script.run
+      .withSuccessHandler(function (payload) {
+        setLoading(false);
+        render(payload);
+      })
+      .withFailureHandler(function (error) {
+        setLoading(false);
+        showMessage("تعذر تحميل البيانات: " + error.message, true);
+      });
+
+    if (refresh) {
+      runner.refreshAndGetPayload(department);
+    } else {
+      runner.getDashboardPayload(department);
+    }
+  }
+
+  function renderTabs(departments) {
+    var tabs = document.getElementById("tabs");
+    if (tabs.childElementCount) return;
+
+    departments.forEach(function (name) {
+      var button = el("button", name, "tab");
+      button.type = "button";
+      button.setAttribute("role", "tab");
+      button.setAttribute("aria-selected", String(name === currentDepartment));
+      button.addEventListener("click", function () {
+        Array.prototype.forEach.call(tabs.children, function (child) {
+          child.setAttribute("aria-selected", String(child === button));
+        });
+        load(name, false);
+      });
+      tabs.appendChild(button);
+    });
+  }
+
+  function renderCards(totals) {
+    var cards = [
+      { label: "الزيارات المخططة", value: totals.planned },
+      { label: "الزيارات المنفذة", value: totals.executed, tone: "good" },
+      { label: "نسبة التنفيذ", value: percent(totals.executionRate) },
+      { label: "الزيارات المغلقة", value: totals.closed, tone: "good" },
+      { label: "نسبة الإغلاق", value: percent(totals.closureRate) },
+      { label: "زيارات غير مغلقة", value: totals.notClosed, tone: totals.notClosed ? "bad" : "" },
+      { label: "التعارضات", value: totals.conflicts, tone: totals.conflicts ? "bad" : "" }
+    ];
+
+    var host = document.getElementById("cards");
+    host.textContent = "";
+
+    cards.forEach(function (card) {
+      var box = el("div", null, "card" + (card.tone ? " " + card.tone : ""));
+      box.appendChild(el("div", card.label, "label"));
+      box.appendChild(el("div", card.value, "value"));
+      host.appendChild(box);
+    });
+  }
+
+  function renderStatuses(statuses) {
+    var host = document.getElementById("statuses");
+    host.textContent = "";
+
+    statuses.forEach(function (item) {
+      var box = el("div", null, "card");
+      box.appendChild(el("span", item.status, "chip " + (STATUS_CLASS[item.status] || "")));
+      box.appendChild(el("span", item.count, "count"));
+      host.appendChild(box);
+    });
+  }
+
+  function barCell(rate) {
+    var cell = el("td");
+    cell.appendChild(el("span", percent(rate)));
+
+    var bar = el("span", null, "bar");
+    var fill = el("span");
+    fill.style.width = Math.min(Math.round((rate || 0) * 100), 100) + "%";
+    bar.appendChild(fill);
+    cell.appendChild(bar);
+
+    return cell;
+  }
+
+  function renderWeekly(weeks) {
+    var body = document.getElementById("weekly");
+    body.textContent = "";
+
+    weeks.forEach(function (week) {
+      var row = el("tr");
+      row.appendChild(el("td", "الأسبوع " + week.week));
+      row.appendChild(el("td", week.planned));
+      row.appendChild(el("td", week.executed));
+      row.appendChild(el("td", week.closed));
+      row.appendChild(barCell(week.closureRate));
+      row.appendChild(el("td", week.conflicts));
+      body.appendChild(row);
+    });
+  }
+
+  function renderVisitors(visitors) {
+    var body = document.getElementById("visitors");
+    body.textContent = "";
+
+    if (!visitors.length) {
+      var empty = el("tr");
+      var cell = el("td", "لا توجد زيارات مسجلة بعد");
+      cell.colSpan = 7;
+      empty.appendChild(cell);
+      body.appendChild(empty);
+      return;
+    }
+
+    visitors.forEach(function (visitor) {
+      var row = el("tr");
+      row.appendChild(el("td", visitor.name));
+      row.appendChild(el("td", visitor.role));
+      row.appendChild(el("td", visitor.planned));
+      row.appendChild(el("td", visitor.executed));
+      row.appendChild(el("td", visitor.closed));
+      row.appendChild(el("td", visitor.minimum || "—"));
+      row.appendChild(visitor.minimum ? barCell(visitor.progress) : el("td", "—"));
+      body.appendChild(row);
+    });
+  }
+
+  function renderRecent(visits) {
+    var body = document.getElementById("recent");
+    body.textContent = "";
+
+    if (!visits.length) {
+      var empty = el("tr");
+      var cell = el("td", "لا توجد زيارات مسجلة بعد");
+      cell.colSpan = 10;
+      empty.appendChild(cell);
+      body.appendChild(empty);
+      return;
+    }
+
+    visits.forEach(function (visit) {
+      var row = el("tr");
+      row.appendChild(el("td", visit.week));
+      row.appendChild(el("td", visit.date));
+      row.appendChild(el("td", visit.day));
+      row.appendChild(el("td", visit.department));
+      row.appendChild(el("td", visit.visitor));
+      row.appendChild(el("td", visit.subject));
+      row.appendChild(el("td", visit.className));
+
+      var statusCell = el("td");
+      statusCell.appendChild(el("span", visit.status, "chip " + (STATUS_CLASS[visit.status] || "")));
+      row.appendChild(statusCell);
+
+      row.appendChild(el("td", visit.closure));
+
+      var conflictCell = el("td");
+      if (visit.conflict) conflictCell.appendChild(el("span", "تعارض", "chip conflict"));
+      else conflictCell.textContent = "—";
+      row.appendChild(conflictCell);
+
+      body.appendChild(row);
+    });
+  }
+
+  function render(payload) {
+    renderTabs(payload.departments);
+
+    document.getElementById("stamp").textContent = "آخر تحديث: " + payload.updatedAt;
+
+    if (!payload.totals.planned) {
+      showMessage("لا توجد زيارات مسجلة في هذا النطاق بعد. أدخلي الزيارات في ورقة «خطة الزيارات» ثم اضغطي «تحديث المؤشرات».", false);
+      return;
+    }
+
+    renderCards(payload.totals);
+    renderStatuses(payload.statuses);
+    renderWeekly(payload.weekly);
+    renderVisitors(payload.visitors);
+    renderRecent(payload.recent);
+
+    document.getElementById("message").hidden = true;
+    document.getElementById("content").hidden = false;
+  }
+
+  document.getElementById("refresh").addEventListener("click", function () {
+    load(currentDepartment, true);
+  });
+
+  load(currentDepartment, false);
+</script>
+
+</body>
+</html>

@@ -231,7 +231,10 @@ function onOpen() {
  * إعداد النظام أول مرة
  ****************************************************/
 function setupSystem() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet();
+
+  // حفظ معرف الجدول ليعمل تطبيق الويب حتى خارج سياق الجدول المفتوح
+  PropertiesService.getScriptProperties().setProperty("SPREADSHEET_ID", ss.getId());
 
   Object.values(SHEETS).forEach(name => {
     let sheet = ss.getSheetByName(name);
@@ -984,8 +987,26 @@ function exportPdfNotice() {
 /****************************************************
  * أدوات مساعدة
  ****************************************************/
+/**
+ * الجدول الذي يعمل عليه النظام.
+ * داخل الجدول يُستخدم الجدول النشط، وفي تطبيق الويب يُستخدم المعرف المحفوظ
+ * في خصائص السكربت (يُحفظ تلقائيًا عند تنفيذ إعداد النظام).
+ */
+function getSpreadsheet() {
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+
+  const id = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+  if (id) return SpreadsheetApp.openById(id);
+
+  throw new Error(
+    "تعذر تحديد جدول البيانات. نفّذي «إعداد النظام أول مرة» من داخل الجدول، " +
+    "أو أضيفي الخاصية SPREADSHEET_ID في إعدادات مشروع السكربت."
+  );
+}
+
 function getSheet(name) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet();
   let sheet = ss.getSheetByName(name);
   if (!sheet) {
     sheet = ss.insertSheet(name);
